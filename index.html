@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Листок</title>
+<meta name="claude:search" content="Мобильный сайт-конвертер: фотографии тетрадей и листов превращаются в аккуратные PDF и раскладываются по папкам предметов и разделов. Можно повернуть и обрезать лист с выравниванием перспективы, включить режим скана, задать шаблон названия файла, дедлайн и статус «сдано». Тёмный интерфейс с фиолетовым акцентом и матовым стеклом, похож на файловый менеджер или облачный диск.">
+<meta name="theme-color" content="#0a0911">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0911;--ink:#f3f1fa;--mut:#a09bb3;--dim:#6f6a84;--acc:#7466ff;--acc2:#a396ff;--glass:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--hot:#ff8fa0;--ok:#6ee3a2;--r:20px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+p{margin:0}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+.mut{color:var(--mut)}
+.vh{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".6" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a8cff"/><stop offset="1" stop-color="#5a46e6"/></linearGradient>
+</defs></svg>
+
+<style>
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<div class="bg" aria-hidden="true">
+<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="g1"><stop offset="0" stop-color="#6a4cff" stop-opacity=".28"/><stop offset="1" stop-color="#6a4cff" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2"><stop offset="0" stop-color="#3b2a9e" stop-opacity=".35"/><stop offset="1" stop-color="#3b2a9e" stop-opacity="0"/></radialGradient>
+<linearGradient id="w1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7466ff" stop-opacity="0"/><stop offset=".55" stop-color="#8f7dff" stop-opacity=".7"/><stop offset="1" stop-color="#c3a6ff" stop-opacity="0"/></linearGradient>
+</defs>
+<circle cx="860" cy="90" r="360" fill="url(#g1)"/>
+<circle cx="80" cy="950" r="380" fill="url(#g2)"/>
+<g fill="none" stroke="url(#w1)" stroke-width="1.2">
+<path d="M330 -10C520 250 700 120 1040 -40" opacity=".9"/>
+<path d="M350 -10C540 270 720 140 1040 -10" opacity=".6"/>
+<path d="M370 -10C560 290 740 160 1040 20" opacity=".45"/>
+<path d="M390 -10C580 310 760 180 1040 50" opacity=".3"/>
+<path d="M410 -10C600 330 780 200 1040 80" opacity=".18"/>
+<path d="M-40 800C160 740 330 880 620 1040" opacity=".7"/>
+<path d="M-40 830C170 770 340 900 600 1040" opacity=".45"/>
+<path d="M-40 860C180 800 350 920 580 1040" opacity=".28"/>
+</g>
+</svg>
+</div>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.side{display:none}
+main{padding:calc(14px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));width:100%;max-width:1240px;margin:0 auto}
+.lg{width:40px;height:40px;flex:none}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:21px;letter-spacing:-.02em;padding:4px 10px 26px}
+.nv{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;color:var(--mut);font-weight:500;min-height:48px;transition:background .15s,color .15s}
+.nv:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.nv.on{background:rgba(255,255,255,.07);color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}
+.grow{flex:1}
+.store{padding:18px 10px;border-top:1px solid var(--line);margin-top:10px;font-size:14px}
+.store span{color:var(--acc2)}
+.store b{display:block;font-weight:500;color:var(--acc2);margin:4px 0 10px}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:2%;min-width:4px;background:linear-gradient(90deg,var(--acc),#a07bff);border-radius:6px}
+@media(min-width:900px){
+.app{grid-template-columns:260px minmax(0,1fr)}
+.side{display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;padding:30px 18px 22px;border-right:1px solid var(--line);background:rgba(10,9,17,.5);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+main{padding:34px 44px 60px}
+.tabs{display:none!important}
+.mlogo{display:none!important}
+}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:6px;border-radius:26px;z-index:20;background:rgba(22,20,36,.62)}
+.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--dim);min-height:54px}
+.tb.on{color:var(--ink)}
+.tb.plus span{width:54px;height:54px;border-radius:19px;background:linear-gradient(135deg,var(--acc),#a07bff);display:grid;place-items:center;box-shadow:0 10px 26px -6px rgba(116,102,255,.75);color:#fff}
+.tb.plus .i{width:26px;height:26px}
+</style>
+<style>
+.top{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.search{flex:1;display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;border-radius:18px;color:var(--mut)}
+.search input{flex:1;background:none;border:0;outline:0;font-size:16px;color:var(--ink);height:100%}
+.search input::placeholder{color:var(--dim)}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 28px}
+.hero h1{font-size:clamp(34px,8vw,50px)}
+.hero p{margin-top:8px;color:var(--mut);font-size:17px}
+.ttl{display:flex;align-items:center;gap:14px}
+.ttl .fold{width:52px;height:44px}
+.acts{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 20px;border-radius:15px;font-weight:600;font-size:15px;white-space:nowrap;transition:transform .12s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(135deg,var(--acc),#9a7bff);color:#fff;box-shadow:0 12px 30px -10px rgba(116,102,255,.8)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.gh{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.btn.gh:hover{background:rgba(255,255,255,.1)}
+.btn.dan{color:var(--hot);background:rgba(255,107,129,.08);border:1px solid rgba(255,107,129,.25)}
+.btn.sq{width:50px;padding:0}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.wide{width:100%}
+</style>
+<div class="app">
+<aside class="side" id="side"></aside>
+<main id="main">
+<div class="hero"><div><h1>Мои работы</h1><p>Открываю папки…</p></div></div>
+</main>
+</div>
+<nav class="tabs glass" id="tabs" aria-label="Разделы"></nav>
+
+<style>
+section{margin-bottom:34px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sh h2{font-size:21px}
+.lnk{color:var(--mut);font-size:14px;font-weight:500;display:inline-flex;gap:4px;align-items:center;min-height:44px}
+.lnk:hover{color:var(--ink)}
+.lnk .i{width:18px;height:18px}
+.note{font-size:13px;color:var(--dim);margin:-6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+@media(min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}.grid.sm{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.card{position:relative;border-radius:var(--r);padding:20px 18px 18px;display:flex;flex-direction:column;gap:16px;cursor:pointer;transition:transform .18s,background .18s;outline-offset:3px}
+.card:hover{background:rgba(255,255,255,.07);transform:translateY(-2px)}
+.card .fold{width:60px;height:50px}
+.grid.sm .fold{width:48px;height:40px}
+.card b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;padding-right:18px}
+@media(min-width:900px){.card b{font-size:16px}}
+.card small{color:var(--mut);font-size:13px}
+.card .more{position:absolute;top:8px;right:6px;width:44px;height:44px;display:grid;place-items:center;color:var(--mut);border-radius:12px}
+.card .more:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.card.add{border:1.5px dashed rgba(255,255,255,.14);background:transparent;color:var(--mut);align-items:center;justify-content:center;gap:8px;min-height:148px;font-weight:500;font-size:14px}
+.card.add:hover{color:var(--ink);border-color:rgba(163,150,255,.5)}
+.hotrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.hotrow::-webkit-scrollbar{display:none}
+.hc{flex:none;scroll-snap-align:start;width:250px;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;text-align:left}
+.hc img,.hc .ph{width:44px;height:56px;border-radius:8px;object-fit:cover;background:#1c1a29;flex:none}
+.hc b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;width:100%;text-align:left;transition:background .15s}
+.row:hover{background:rgba(255,255,255,.07)}
+.row>img,.row>.ph{width:48px;height:62px;border-radius:9px;object-fit:cover;flex:none;background:#1c1a29;border:1px solid var(--line)}
+.row .tx{flex:1;display:block}
+.row b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row>.i{color:var(--dim);width:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mut);white-space:nowrap}
+.chip .i{width:13px;height:13px;stroke-width:2.2}
+.chip.hot{background:rgba(255,107,129,.15);color:var(--hot)}
+.chip.ok{background:rgba(79,209,139,.13);color:var(--ok)}
+.chip.rd{background:rgba(116,102,255,.18);color:#bdb4ff}
+.empty{padding:30px 22px;border-radius:20px;text-align:center;color:var(--mut)}
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:14px;font-weight:500;min-height:44px;margin-bottom:4px;max-width:100%}
+.crumb:hover{color:var(--ink)}
+.crumb .i{width:18px;height:18px}
+.crumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fname{font-size:clamp(24px,5.5vw,36px);overflow-wrap:anywhere;line-height:1.15}
+.fname span{color:var(--dim)}
+.pv{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -16px 22px;padding:4px 16px 8px;scrollbar-width:thin}
+.pv img{flex:none;height:230px;max-width:80vw;border-radius:12px;scroll-snap-align:start;border:1px solid var(--line);background:#fff;object-fit:contain}
+.fgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pv{margin-inline:0;padding-inline:0}}
+.panel{border-radius:22px;padding:20px}
+.panel h3{font-size:14px;color:var(--mut);font-weight:600;letter-spacing:0;margin:0 0 10px}
+.panel h3:not(:first-child){margin-top:20px}
+.panel p{color:var(--mut);font-size:14px}
+.steps{margin:0 0 18px;padding-left:20px;color:var(--mut);font-size:14px}
+.steps li{margin-bottom:7px}
+.steps b{color:var(--ink);font-weight:600}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.dlr{display:flex;gap:10px}
+.dlr .inp{flex:1}
+.dlt{margin-top:8px;font-size:14px;color:var(--mut)}
+.dlt.hott{color:var(--hot)}
+.seg{display:flex;padding:4px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.seg button{flex:1;min-height:42px;border-radius:11px;font-size:14px;font-weight:600;color:var(--mut);text-align:center;transition:background .15s,color .15s}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:0 6px 16px -6px rgba(116,102,255,.8)}
+.fld{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.fld label,.lab{font-size:13px;color:var(--mut);font-weight:500}
+.fld small{font-size:12px;color:var(--dim)}
+.inp{height:50px;border-radius:14px;padding:0 14px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:16px;width:100%;outline:0}
+.inp:focus{border-color:rgba(163,150,255,.6);background:rgba(255,255,255,.07)}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:42px;background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a09bb3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px}
+select.inp option{background:#191726}
+input[type=date].inp{min-width:0;display:flex;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tok{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.tok .chip{min-height:36px;padding:0 12px;cursor:pointer}
+.tok .chip:hover{color:var(--ink)}
+.ex{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.ex b{color:var(--ink);font-weight:600}
+.warn{padding:12px 14px;border-radius:14px;background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.25);color:#ffcf86;font-size:14px;margin-bottom:16px}
+.setg{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.setg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,4,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none}
+.ov.on{display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:900px;height:calc(100% - 18px - env(safe-area-inset-top));border-radius:28px 28px 0 0;background:rgba(19,17,31,.94);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:900px){.ov.on{align-items:center}.sheet{height:min(880px,92vh);border-radius:28px}}
+.shd{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.shd h3{flex:1;font-size:18px}
+.shd small{color:var(--mut);font-weight:500;font-size:13px}
+.icb{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--mut);flex:none}
+.icb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.sbd{flex:1;overflow:auto;padding:18px}
+.sft{display:flex;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sft .btn{flex:1}
+.pick{display:grid;gap:14px;place-items:center;text-align:center;padding:44px 20px;border:1.5px dashed rgba(255,255,255,.16);border-radius:24px;transition:border-color .15s,background .15s}
+.pick.drag,.pages.drag{border-color:var(--acc2);background:rgba(116,102,255,.08)}
+.pick .big{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:rgba(116,102,255,.16);color:var(--acc2)}
+.pick .big .i{width:36px;height:36px}
+.pick h3{font-size:22px}
+.pbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.fhint{font-size:13px;color:var(--dim);margin-top:8px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px;border-radius:18px}
+.pg{border-radius:18px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;flex-direction:column}
+.pg .im{position:relative;aspect-ratio:3/4;background:#15131f;display:grid;place-items:center}
+.pg .im img{width:100%;height:100%;object-fit:contain}
+.pg .n{position:absolute;top:8px;left:8px;background:rgba(10,9,17,.75);font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px}
+.pg .tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.pg .tl button{height:44px;display:grid;place-items:center;color:var(--mut)}
+.pg .tl button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.pg .tl button[disabled]{opacity:.25;pointer-events:none}
+.pg .tl .i{width:19px;height:19px}
+.addp{border:1.5px dashed rgba(255,255,255,.14);background:transparent;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:14px;min-height:200px}
+.addp p{text-align:center;color:var(--mut);font-size:14px;font-weight:500;margin-bottom:4px}
+.addp .btn{height:44px;font-size:14px;padding:0 12px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--acc2);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.nm{display:flex;align-items:center;gap:8px}
+.nm span{color:var(--dim);font-weight:600}
+.sum{border-radius:16px;padding:14px 16px;font-size:14px;color:var(--mut);display:flex;gap:10px;align-items:center}
+.crop{position:fixed;inset:0;z-index:60;background:#07060c;display:none;flex-direction:column}
+.crop.on{display:flex}
+.cstage{flex:1;position:relative;display:grid;place-items:center;padding:30px;overflow:hidden;touch-action:none}
+.cwrap{position:relative;touch-action:none}
+.cwrap canvas{display:block;width:100%;height:100%}
+.cwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.hd::after{content:"";width:24px;height:24px;border-radius:50%;border:3px solid #fff;background:rgba(116,102,255,.7);box-shadow:0 2px 12px rgba(0,0,0,.6)}
+.chint{text-align:center;color:var(--mut);font-size:14px;padding:0 20px 10px}
+.dlg{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,4,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dlg.on{display:flex}
+.dbox{width:100%;max-width:430px;border-radius:24px;padding:24px;background:rgba(24,22,38,.97);border:1px solid var(--line);animation:up .22s ease-out}
+.dbox h3{font-size:20px;margin-bottom:8px}
+.dbox>p{color:var(--mut);margin-bottom:18px}
+.dbt{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.dbt .btn{flex:1}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.sw button.on{border-color:#fff}
+.busy{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(5,4,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.busy.on{display:grid}
+.busy .bx{display:flex;align-items:center;gap:14px;padding:18px 22px;border-radius:20px;background:rgba(24,22,38,.9)}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.25s;z-index:95;padding:13px 18px;border-radius:15px;background:rgba(32,29,50,.96);border:1px solid var(--line);font-size:14px;font-weight:500;max-width:calc(100% - 32px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){.toast{bottom:32px}}
+</style>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Новый PDF"></div></div>
+<div class="crop" id="crop" role="dialog" aria-modal="true" aria-label="Обрезка страницы"></div>
+<div class="dlg" id="dlg"></div>
+<div class="busy" id="busy"><div class="bx glass"><span class="spin"></span><b id="busyT">Минутку…</b></div></div>
+<input id="fiCam" class="vh" type="file" accept="image/*" capture="environment" data-inp="1" tabindex="-1" aria-hidden="true">
+<input id="fiGal" class="vh" type="file" accept="image/*,.heic,.heif" multiple data-inp="1" tabindex="-1" aria-hidden="true">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ===== Помощники ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const COLORS=['#7c6cff','#4f8bff','#2fc4b2','#ff6fa8','#ffb648','#5fd07a','#ff6b6b','#4cc9f0'];
+const DEF_TYPES=['Лабораторные','Практические','РГР','Контрольные','Другое'];
+const TOKENS=['Фамилия','Группа','Предмет','Раздел','Работа','Дата'];
+const FN={orig:'Оригинал',enh:'Улучшить',bw:'Скан'};
+
+const I={
+folder:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2.2 2.2h7.2A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M16 3v4M8 3v4M3.5 10h17"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+back:'<path d="m15 18-6-6 6-6"/>',
+right:'<path d="m9 18 6-6-6-6"/>',
+rot:'<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5"/><path d="M20 3.5v5h-5"/>',
+crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+trash:'<path d="M3.5 6h17M9 6V4h6v2M18.5 6l-.9 13.1a2 2 0 0 1-2 1.9H8.4a2 2 0 0 1-2-1.9L5.5 6"/>',
+dl:'<path d="M12 3.5v11m0 0-4.5-4.5m4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+cam:'<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.8-2.5h5.8L16.7 6h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.8"/>',
+img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+dots:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
+move:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2.2 2.2h7.2A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M10 13.5h5m-2-2 2 2-2 2"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const logo=()=>`<svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="url(#lgG)"/><path d="M10 14.5a2.5 2.5 0 0 1 2.5-2.5h4.5l2.5 2.5h8a2.5 2.5 0 0 1 2.5 2.5v8.5a2.5 2.5 0 0 1-2.5 2.5h-15a2.5 2.5 0 0 1-2.5-2.5z" fill="#fff"/><path d="M15 21h10M15 24.5h6" stroke="#6a57f0" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const fold=c=>`<svg class="fold" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 9a5 5 0 0 1 5-5h14.5l6 6H55a5 5 0 0 1 5 5v6H4z" fill="${esc(c)}" opacity=".55"/><rect x="2" y="15" width="60" height="35" rx="7" fill="${esc(c)}"/><rect x="2" y="15" width="60" height="35" rx="7" fill="url(#shine)"/></svg>`;
+const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;if(n>10&&n<20)return c;if(m>1&&m<5)return b;if(m===1)return a;return c};
+const fmtSize=b=>b<1048576?`${Math.max(1,Math.round(b/1024))} КБ`:`${(b/1048576).toFixed(1).replace('.',',')} МБ`;
+const fmtDate=ts=>new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const parseD=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const daysLeft=s=>Math.round((parseD(s)-today())/864e5);
+const pad=n=>String(n).padStart(2,'0');
+const dl=f=>{if(!f.deadline)return null;const n=daysLeft(f.deadline);const t=n<0?`просрочено на ${-n} ${plural(n,'день','дня','дней')}`:n===0?'сдать сегодня':n===1?'сдать завтра':`через ${n} ${plural(n,'день','дня','дней')}`;return{n,t,hot:f.status!=='done'&&n<=2}};
+
+/* ===== Состояние и хранение (IndexedDB на устройстве) ===== */
+const DEF_SET={surname:'',group:'',tpl:'{Фамилия}_{Группа}_{Предмет}_{Работа}',filter:'bw'};
+let S={subjects:[],files:[],settings:{...DEF_SET},seedNote:false};
+let nav={view:'home'},hist=[];
+let db=null,persistOK=true;const mem=new Map();
+const openDB=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('papochka',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('blobs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const r=fn(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)});
+async function kvGet(k){if(!db)return undefined;return tx('kv','readonly',s=>s.get(k))}
+async function putBlob(k,v){mem.set(k,v);if(!db)return;try{await tx('blobs','readwrite',s=>s.put(v,k));mem.delete(k)}catch(e){persistOK=false}}
+async function getBlob(k){if(mem.has(k))return mem.get(k);if(!db)return undefined;try{return await tx('blobs','readonly',s=>s.get(k))}catch(e){return undefined}}
+async function delBlob(k){mem.delete(k);if(!db)return;try{await tx('blobs','readwrite',s=>s.delete(k))}catch(e){}}
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{if(!db){persistOK=false;return}try{await tx('kv','readwrite',s=>s.put(JSON.parse(JSON.stringify(S)),'state'))}catch(e){persistOK=false;toast('Не получилось сохранить на устройстве')}},120)}
+function seed(){
+ const names=[['Прикладная механика','#7c6cff'],['Органическая химия','#2fc4b2'],['Материаловедение','#4f8bff'],['Теоретическая механика','#ff6fa8']];
+ S.subjects=names.map(([name,color])=>({id:uid(),name,color,types:[...DEF_TYPES]}));
+ S.seedNote=true;
+}
+const subj=id=>S.subjects.find(s=>s.id===id);
+const fileById=id=>S.files.find(f=>f.id===id);
+const filesOf=(sid,type)=>S.files.filter(f=>f.sid===sid&&(type==null||f.type===type));
+const byNew=(a,b)=>b.created-a.created;
+
+/* ===== Названия файлов ===== */
+const dstr=()=>{const d=new Date();return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+const cleanName=n=>String(n).replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^[_.\-]+|[_.\-]+$/g,'').slice(0,120);
+function makeName({subject='',type='',title=''}){
+ const st=S.settings,map={'Фамилия':st.surname,'Группа':st.group,'Предмет':subject,'Раздел':type,'Работа':title,'Дата':dstr()};
+ return cleanName(String(st.tpl||'').replace(/\{([^}]+)\}/g,(m,k)=>k in map?(map[k]||''):''))||'Документ';
+}
+
+/* ===== Интерфейс: оболочка ===== */
+function renderChrome(){
+ const it=[['home','folder','Мои работы'],['recent','clock','Недавние'],['deadlines','cal','Дедлайны'],['settings','gear','Настройки']];
+ $('#side').innerHTML=`<div class="logo">${logo()}<span>Листок</span></div>${it.map(([v,i,t])=>`<button class="nv" data-act="go" data-v="${v}">${ic(i)}${t}</button>`).join('')}<div class="grow"></div><div class="store"><span>Занято на устройстве</span><b id="stT">—</b><div class="bar"><i id="stB"></i></div></div><button class="btn pri" data-act="create">${ic('plus')}Создать PDF</button>`;
+ const tb=([v,i,t])=>`<button class="tb" data-act="go" data-v="${v}">${ic(i)}<span>${t}</span></button>`;
+ $('#tabs').innerHTML=tb(it[0]).replace('Мои работы','Папки')+tb(it[1])+`<button class="tb plus" data-act="create" aria-label="Создать PDF"><span>${ic('plus')}</span></button>`+tb(it[2])+tb(it[3]);
+}
+function updChrome(){
+ const root={subject:'home',type:'home',file:'home'}[nav.view]||nav.view;
+ document.querySelectorAll('[data-act=go]').forEach(b=>{if(b.closest('#side,#tabs'))b.classList.toggle('on',b.dataset.v===root)});
+}
+async function updStorage(){
+ let used=S.files.reduce((a,f)=>a+(f.size||0),0),q=0;
+ try{const e=await navigator.storage?.estimate?.();if(e){q=e.quota||0}}catch(e){}
+ const t=$('#stT'),b=$('#stB');if(!t)return;
+ t.textContent=q?`${fmtSize(used)} из ${q>=1073741824?Math.round(q/1073741824)+' ГБ':fmtSize(q)}`:fmtSize(used);
+ b.style.width=q?Math.min(100,used/q*100)+'%':'2%';
+}
+
+/* ===== Экраны ===== */
+function fileRow(f){
+ const s=subj(f.sid),d=dl(f);
+ return `<button class="row glass" data-act="open" data-id="${esc(f.id)}">${f.thumb?`<img src="${esc(f.thumb)}" alt="">`:'<span class="ph"></span>'}<span class="tx"><b>${esc(f.name)}.pdf</b><small>${esc(s?s.name:'Без предмета')} · ${esc(f.type)} · ${f.pages} стр. · ${fmtSize(f.size)}</small><span class="chips">${f.status==='done'?`<span class="chip ok">${ic('check')}Сдано</span>`:'<span class="chip rd">Готово</span>'}${d?`<span class="chip ${d.hot?'hot':''}">${ic('cal')}${esc(d.t)}</span>`:''}</span></span>${ic('right')}</button>`;
+}
+function hotCard(f){const d=dl(f),s=subj(f.sid);return `<button class="hc glass" data-act="open" data-id="${esc(f.id)}">${f.thumb?`<img src="${esc(f.thumb)}" alt="">`:'<span class="ph"></span>'}<span style="min-width:0"><b>${esc(f.title||f.name)}</b><small class="mut" style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s?s.name:'')}</small><span class="chip ${d.hot?'hot':''}" style="margin-top:6px">${ic('cal')}${esc(d.t)}</span></span></button>`}
+function subjCard(s){
+ const fs=filesOf(s.id),open=fs.filter(f=>f.status!=='done').length;
+ return `<div class="card glass" data-act="subj" data-id="${esc(s.id)}" role="button" tabindex="0">${fold(s.color)}<div><b>${esc(s.name)}</b><small>${fs.length?`${fs.length} ${plural(fs.length,'файл','файла','файлов')}${open?` · ${open} не сдано`:''}`:'Пока пусто'}</small></div><button class="more" data-act="subjMenu" data-id="${esc(s.id)}" aria-label="Настроить предмет">${ic('dots')}</button></div>`;
+}
+function typeCard(s,t,i){
+ const n=filesOf(s.id,t).length;
+ return `<div class="card glass" data-act="type" data-i="${i}" role="button" tabindex="0">${fold(s.color)}<div><b>${esc(t)}</b><small>${n?`${n} ${plural(n,'файл','файла','файлов')}`:'Пусто'}</small></div><button class="more" data-act="typeMenu" data-i="${i}" aria-label="Настроить раздел">${ic('dots')}</button></div>`;
+}
+const listOr=(fs,emptyText)=>fs.length?`<div class="list">${fs.map(fileRow).join('')}</div>`:`<div class="empty glass">${emptyText}</div>`;
+
+function vHome(){
+ const hot=S.files.filter(f=>f.deadline&&f.status!=='done').sort((a,b)=>a.deadline.localeCompare(b.deadline));
+ const rec=[...S.files].sort(byNew).slice(0,5);
+ return `<div class="top"><span class="mlogo">${logo()}</span><label class="search glass">${ic('search')}<input id="q" type="search" placeholder="Поиск по работам…" autocomplete="off" aria-label="Поиск по работам"></label></div>
+ <div id="sres" hidden></div>
+ <div id="homeBody">
+ <div class="hero"><div><h1>Мои работы</h1><p>Фото тетради — PDF — нужная папка</p></div><button class="btn pri" data-act="create">${ic('plus')}Создать PDF</button></div>
+ ${hot.length?`<section><div class="sh"><h2>Скоро сдавать</h2><button class="lnk" data-act="go" data-v="deadlines">Все ${ic('right')}</button></div><div class="hotrow">${hot.map(hotCard).join('')}</div></section>`:''}
+ <section><div class="sh"><h2>Предметы</h2><button class="lnk" data-act="addSubj">${ic('plus')}Предмет</button></div>
+ ${S.seedNote?'<p class="note">Стартовые папки для примера — переименуй или удали их через «⋯» на карточке.</p>':''}
+ <div class="grid">${S.subjects.map(subjCard).join('')}<button class="card add" data-act="addSubj">${ic('plus')}Новый предмет</button></div></section>
+ <section><div class="sh"><h2>Недавние файлы</h2>${S.files.length>5?`<button class="lnk" data-act="go" data-v="recent">Показать все ${ic('right')}</button>`:''}</div>
+ ${listOr(rec,'Пока ни одного PDF. Нажми «Создать PDF» и выбери фото работы.')}</section></div>`;
+}
+function vSubject(){
+ const s=subj(nav.sid);if(!s)return null;
+ return `<button class="crumb" data-act="back">${ic('back')}<span>Мои работы</span></button>
+ <div class="hero"><div class="ttl">${fold(s.color)}<h1>${esc(s.name)}</h1></div><div class="acts"><button class="btn gh sq" data-act="subjMenu" data-id="${esc(s.id)}" aria-label="Настроить предмет">${ic('edit')}</button><button class="btn pri" data-act="create" data-sid="${esc(s.id)}">${ic('plus')}PDF сюда</button></div></div>
+ <section><div class="sh"><h2>Разделы</h2><button class="lnk" data-act="addType">${ic('plus')}Раздел</button></div><div class="grid sm">${s.types.map((t,i)=>typeCard(s,t,i)).join('')}</div></section>
+ <section><div class="sh"><h2>Все файлы предмета</h2></div>${listOr(filesOf(s.id).sort(byNew),'В этом предмете пока нет файлов.')}</section>`;
+}
+function vType(){
+ const s=subj(nav.sid),t=s&&s.types[nav.ti];if(!t)return null;
+ return `<button class="crumb" data-act="back">${ic('back')}<span>${esc(s.name)}</span></button>
+ <div class="hero"><div class="ttl">${fold(s.color)}<div><h1>${esc(t)}</h1><p>${esc(s.name)}</p></div></div><div class="acts"><button class="btn gh sq" data-act="typeMenu" data-i="${nav.ti}" aria-label="Настроить раздел">${ic('edit')}</button><button class="btn pri" data-act="create" data-sid="${esc(s.id)}" data-ti="${nav.ti}">${ic('plus')}PDF сюда</button></div></div>
+ ${listOr(filesOf(s.id,t).sort(byNew),'Здесь пока пусто. Нажми «PDF сюда».')}`;
+}
+function vFile(){
+ const f=fileById(nav.fid);if(!f)return null;
+ const s=subj(f.sid),d=dl(f);
+ return `<button class="crumb" data-act="back">${ic('back')}<span>${esc(s?s.name+' · '+f.type:'Назад')}</span></button>
+ <h1 class="fname">${esc(f.name)}<span>.pdf</span></h1>
+ <p class="mut" style="margin-top:8px">${f.pages} ${plural(f.pages,'страница','страницы','страниц')} · ${fmtSize(f.size)} · создан ${fmtDate(f.created)}</p>
+ <div class="pv" id="pv">${f.thumb?`<img src="${esc(f.thumb)}" alt="Страница 1">`:''}</div>
+ <div class="fgrid">
+ <div class="panel glass"><h3>Статус</h3><div class="seg" role="group" aria-label="Статус"><button class="${f.status!=='done'?'on':''}" data-act="status" data-s="ready">Готово</button><button class="${f.status==='done'?'on':''}" data-act="status" data-s="done">Сдано</button></div>
+ <h3>Дедлайн</h3><div class="dlr"><input type="date" class="inp" id="fdl" value="${esc(f.deadline||'')}" aria-label="Дедлайн">${f.deadline?'<button class="btn gh" data-act="clearDl">Убрать</button>':''}</div>${d?`<p class="dlt ${d.hot?'hott':''}">${esc(d.t)}</p>`:'<p class="dlt">Без срока — работа не попадёт в «Скоро сдавать».</p>'}</div>
+ <div class="panel glass"><h3>Сдать в ЭИОС</h3><ol class="steps"><li>Нажми <b>«Сохранить для сдачи»</b> — PDF попадёт в «Файлы» (iPhone) или «Загрузки» (Android).</li><li>Открой задание в ЭИОС → <b>«Добавить ответ на задание»</b>.</li><li>Нажми значок файла, выбери этот PDF и <b>«Сохранить»</b>.</li></ol>
+ <button class="btn pri wide" data-act="save">${ic('dl')}Сохранить для сдачи</button></div></div>
+ <div class="facts"><button class="btn gh" data-act="rename">${ic('edit')}Переименовать</button><button class="btn gh" data-act="move">${ic('move')}Переместить</button><button class="btn dan" data-act="delFile">${ic('trash')}Удалить</button></div>`;
+}
+function vRecent(){return `<div class="hero"><div><h1>Недавние</h1><p>Все PDF, новые сверху</p></div></div>${listOr([...S.files].sort(byNew),'Пока ни одного PDF.')}`}
+function vDeadlines(){
+ const open=S.files.filter(f=>f.status!=='done');
+ const withD=open.filter(f=>f.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline)),noD=open.filter(f=>!f.deadline).sort(byNew),done=S.files.filter(f=>f.status==='done').sort(byNew);
+ return `<div class="hero"><div><h1>Дедлайны</h1><p>${open.length?`Не сдано: ${open.length}`:'Всё сдано'}</p></div></div>
+ <section><div class="sh"><h2>Со сроком</h2></div>${listOr(withD,'Нет работ со сроком. Дедлайн ставится при создании PDF или на странице файла.')}</section>
+ ${noD.length?`<section><div class="sh"><h2>Без срока</h2></div>${listOr(noD,'')}</section>`:''}
+ ${done.length?`<section><div class="sh"><h2>Сдано</h2></div>${listOr(done,'')}</section>`:''}`;
+}
+function vSettings(){
+ const st=S.settings;
+ return `<div class="hero"><div><h1>Настройки</h1><p>Всё хранится только на этом телефоне</p></div></div>
+ <div class="setg">
+ <div class="panel glass"><h3>Название файлов</h3>
+ <div class="two"><div class="fld"><label for="sSur">Фамилия</label><input id="sSur" class="inp" value="${esc(st.surname)}" placeholder="Иванов" autocomplete="family-name"></div><div class="fld"><label for="sGr">Группа</label><input id="sGr" class="inp" value="${esc(st.group)}" placeholder="БТ-21"></div></div>
+ <div class="fld"><label for="sTpl">Шаблон</label><input id="sTpl" class="inp" value="${esc(st.tpl)}" spellcheck="false"></div>
+ <div class="tok">${TOKENS.map(t=>`<button class="chip" data-act="tok" data-t="${t}">+ ${t}</button>`).join('')}<button class="chip" data-act="tplReset">Сбросить</button></div>
+ <p class="ex">Пример: <b id="tplEx"></b></p></div>
+ <div class="panel glass"><h3>Хранилище</h3>
+ ${persistOK?'':'<div class="warn">Этот браузер не даёт сохранять файлы — после закрытия они пропадут.</div>'}
+ <p>Файлы не уходят в интернет и лежат в памяти браузера на этом устройстве. Сейчас занято: <b style="color:var(--ink)">${fmtSize(S.files.reduce((a,f)=>a+(f.size||0),0))}</b>.</p>
+ <h3>Установка на телефон</h3>
+ <p><b style="color:var(--ink)">iPhone:</b> Safari → «Поделиться» → «На экран Домой». <b style="color:var(--ink)">Android:</b> меню Chrome ⋮ → «Добавить на главный экран». Так файлы не сотрутся, а сайт будет открываться как приложение.</p>
+ <button class="btn dan" style="margin-top:18px" data-act="wipe">${ic('trash')}Удалить все данные</button></div></div>`;
+}
+const VIEWS={home:vHome,subject:vSubject,type:vType,file:vFile,recent:vRecent,deadlines:vDeadlines,settings:vSettings};
+function render(scroll){
+ let h=(VIEWS[nav.view]||vHome)();
+ if(h==null){nav={view:'home'};hist=[];h=vHome()}
+ $('#main').innerHTML=h;
+ updChrome();
+ if(scroll)window.scrollTo(0,0);
+ if(nav.view==='settings')updEx();
+ if(nav.view==='file')loadPages();
+}
+function go(n,push=true){if(push)hist.push(nav);else hist=[];nav=n;render(true)}
+function back(){nav=hist.pop()||{view:'home'};render(true)}
+async function loadPages(){
+ const f=fileById(nav.fid),rec=f&&await getBlob(f.id),pv=$('#pv');
+ if(!rec||!pv||nav.fid!==f.id||!rec.thumbs)return;
+ pv.innerHTML=rec.thumbs.map((t,i)=>`<img src="${esc(t)}" alt="Страница ${i+1}">`).join('');
+}
+function doSearch(q){
+ const r=$('#sres'),b=$('#homeBody');if(!r)return;
+ q=q.trim().toLowerCase();
+ if(!q){r.hidden=true;b.hidden=false;return}
+ const ss=S.subjects.filter(s=>s.name.toLowerCase().includes(q));
+ const fs=S.files.filter(f=>[f.name,f.title,f.type,subj(f.sid)?.name].join(' ').toLowerCase().includes(q)).sort(byNew);
+ r.innerHTML=`${ss.length?`<section><div class="sh"><h2>Предметы</h2></div><div class="grid">${ss.map(subjCard).join('')}</div></section>`:''}<section><div class="sh"><h2>Файлы</h2></div>${listOr(fs,'Ничего не нашлось.')}</section>`;
+ r.hidden=false;b.hidden=true;
+}
+function updEx(){const e=$('#tplEx');if(e)e.textContent=makeName({subject:'Прикладная механика',type:'Практические',title:'ПЗ 3'})+'.pdf'}
+
+/* ===== Диалоги и уведомления ===== */
+function dialog({title,text='',body='',buttons}){
+ return new Promise(res=>{
+  const d=$('#dlg');
+  d.innerHTML=`<div class="dbox" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT">${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}${body}<div class="dbt">${buttons.map((b,i)=>`<button class="btn ${b.cls||'gh'}" data-db="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+  d.classList.add('on');
+  const fi=d.querySelector('input:not([type=hidden]),select');
+  setTimeout(()=>{if(fi){fi.focus();fi.select?.()}else d.querySelector('[data-db]:last-of-type')?.focus()},30);
+  const close=v=>{const vals={};d.querySelectorAll('[data-k]').forEach(x=>vals[x.dataset.k]=x.value);d.classList.remove('on');d.onclick=d.onkeydown=d.onchange=null;res({v,vals})};
+  d.onclick=e=>{const sw=e.target.closest('[data-sw]');if(sw){d.querySelectorAll('[data-sw]').forEach(x=>x.classList.toggle('on',x===sw));d.querySelector('[data-k=color]').value=sw.dataset.sw;return}const b=e.target.closest('[data-db]');if(b)close(buttons[+b.dataset.db].v);else if(e.target===d)close('cancel')};
+  d.onkeydown=e=>{if(e.key==='Escape')close('cancel');if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();close(buttons[buttons.length-1].v)}};
+  d.onchange=e=>{if(e.target.id==='mvS'){const s=subj(e.target.value);d.querySelector('#mvT').innerHTML=s.types.map(t=>`<option>${esc(t)}</option>`).join('')}};
+ });
+}
+let toastT;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+const busy=t=>{$('#busyT').textContent=t;$('#busy').classList.add('on')};
+const unbusy=()=>$('#busy').classList.remove('on');
+const nameField=(v,label='Название')=>`<div class="fld"><label for="dName">${label}</label><input id="dName" class="inp" data-k="name" value="${esc(v)}" maxlength="60"></div>`;
+
+async function addSubject(){
+ const c=COLORS[S.subjects.length%COLORS.length];
+ const r=await dialog({title:'Новый предмет',body:nameField('')+`<span class="lab">Цвет папки</span><div class="sw">${COLORS.map(x=>`<button type="button" data-sw="${x}" style="background:${x}" class="${x===c?'on':''}" aria-label="Цвет ${x}"></button>`).join('')}</div><input type="hidden" data-k="color" value="${c}">`,buttons:[{label:'Отмена',v:'cancel'},{label:'Создать',v:'ok',cls:'pri'}]});
+ const name=r.vals.name?.trim();
+ if(r.v!=='ok'||!name)return null;
+ const s={id:uid(),name,color:r.vals.color||c,types:[...DEF_TYPES]};
+ S.subjects.push(s);S.seedNote=false;save();return s.id;
+}
+async function editSubject(id){
+ const s=subj(id);if(!s)return;
+ const r=await dialog({title:'Предмет',body:nameField(s.name)+`<span class="lab">Цвет папки</span><div class="sw">${COLORS.map(x=>`<button type="button" data-sw="${x}" style="background:${x}" class="${x===s.color?'on':''}" aria-label="Цвет ${x}"></button>`).join('')}</div><input type="hidden" data-k="color" value="${esc(s.color)}">`,buttons:[{label:'Удалить',v:'del',cls:'dan'},{label:'Отмена',v:'cancel'},{label:'Сохранить',v:'ok',cls:'pri'}]});
+ if(r.v==='ok'){if(r.vals.name?.trim())s.name=r.vals.name.trim();s.color=r.vals.color||s.color;S.seedNote=false;save();render()}
+ if(r.v==='del'){
+  const fs=filesOf(s.id);
+  const c=await dialog({title:`Удалить «${s.name}»?`,text:fs.length?`Вместе с папкой удалятся ${fs.length} ${plural(fs.length,'файл','файла','файлов')}. Вернуть их не получится.`:'Папка пустая.',buttons:[{label:'Отмена',v:'cancel'},{label:'Удалить',v:'ok',cls:'dan'}]});
+  if(c.v!=='ok')return;
+  for(const f of fs)await delBlob(f.id);
+  S.files=S.files.filter(f=>f.sid!==s.id);S.subjects=S.subjects.filter(x=>x!==s);S.seedNote=false;save();
+  if(nav.sid===s.id)go({view:'home'},false);else render();updStorage();toast('Предмет удалён');
+ }
+}
+async function addType(){
+ const s=subj(nav.sid);if(!s)return;
+ const r=await dialog({title:'Новый раздел',text:`В предмете «${s.name}»`,body:nameField('','Название раздела'),buttons:[{label:'Отмена',v:'cancel'},{label:'Добавить',v:'ok',cls:'pri'}]});
+ const n=r.vals.name?.trim();if(r.v!=='ok'||!n)return;
+ if(s.types.includes(n))return toast('Такой раздел уже есть');
+ s.types.push(n);save();render();
+}
+async function editType(i){
+ const s=subj(nav.sid),t=s&&s.types[i];if(t==null)return;
+ const r=await dialog({title:'Раздел',body:nameField(t,'Название раздела'),buttons:[{label:'Удалить',v:'del',cls:'dan'},{label:'Отмена',v:'cancel'},{label:'Сохранить',v:'ok',cls:'pri'}]});
+ if(r.v==='ok'){const n=r.vals.name?.trim();if(!n||n===t)return;if(s.types.includes(n))return toast('Такой раздел уже есть');s.types[i]=n;filesOf(s.id,t).forEach(f=>f.type=n);save();render()}
+ if(r.v==='del'){
+  const fs=filesOf(s.id,t);
+  const c=await dialog({title:`Удалить раздел «${t}»?`,text:fs.length?`Удалятся и ${fs.length} ${plural(fs.length,'файл','файла','файлов')} в нём.`:'Раздел пустой.',buttons:[{label:'Отмена',v:'cancel'},{label:'Удалить',v:'ok',cls:'dan'}]});
+  if(c.v!=='ok')return;
+  for(const f of fs)await delBlob(f.id);
+  S.files=S.files.filter(f=>!fs.includes(f));s.types.splice(i,1);save();
+  if(nav.view==='type')back();else render();updStorage();
+ }
+}
+
+/* ===== Сохранение PDF для сдачи ===== */
+let DL;const dlReady=(async()=>{try{DL=(await window.claude?.use?.('downloads'))??null}catch(e){DL=null}return DL})();
+async function nativeSave(blob,name){
+ try{const file=new File([blob],name,{type:'application/pdf'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e.name==='AbortError')return false}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return true;
+}
+async function saveFile(f){
+ const rec=await getBlob(f.id);
+ if(!rec?.pdf)return toast('PDF не найден на этом устройстве');
+ const name=f.name+'.pdf';let ok=false;
+ if(DL===undefined)await Promise.race([dlReady,new Promise(r=>setTimeout(r,3000))]);
+ if(DL){
+  try{await DL.save({filename:name,data:rec.pdf});ok=true}
+  catch(e){const c=e?.code;if(c==='declined')return;if(c==='host_unavailable')return toast('Здесь сохранение не работает — открой страницу в браузере');if(c==='rate_limited')return toast('Окно сохранения уже открыто');ok=await nativeSave(rec.pdf,name)}
+ }else ok=await nativeSave(rec.pdf,name);
+ if(!ok||f.status==='done')return;
+ const r=await dialog({title:'Отметить как сданное?',text:'Когда прикрепишь PDF в ЭИОС, отметь работу — она уйдёт из «Скоро сдавать». Можно сделать и позже на этой странице.',buttons:[{label:'Позже',v:'cancel'},{label:'Да, сдано',v:'ok',cls:'pri'}]});
+ if(r.v==='ok'){f.status='done';save();render();toast('Отмечено как сдано')}
+}
+async function renameFile(f){
+ const r=await dialog({title:'Название файла',body:`<div class="fld"><label for="dName">Без .pdf</label><input id="dName" class="inp" data-k="name" value="${esc(f.name)}" spellcheck="false"></div>`,buttons:[{label:'Отмена',v:'cancel'},{label:'Сохранить',v:'ok',cls:'pri'}]});
+ const n=cleanName(r.vals.name||'');if(r.v!=='ok'||!n)return;f.name=n;save();render();
+}
+async function moveFile(f){
+ const s=subj(f.sid)||S.subjects[0];if(!s)return toast('Сначала создай предмет');
+ const r=await dialog({title:'Переместить',body:`<div class="fld"><label for="mvS">Предмет</label><select id="mvS" class="inp" data-k="sid">${S.subjects.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div class="fld"><label for="mvT">Раздел</label><select id="mvT" class="inp" data-k="type">${s.types.map(t=>`<option ${t===f.type?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`,buttons:[{label:'Отмена',v:'cancel'},{label:'Переместить',v:'ok',cls:'pri'}]});
+ if(r.v!=='ok'||!subj(r.vals.sid))return;f.sid=r.vals.sid;f.type=r.vals.type;save();render();toast('Файл перемещён');
+}
+async function delFile(f){
+ const r=await dialog({title:'Удалить PDF?',text:`«${f.name}.pdf» удалится с этого устройства.`,buttons:[{label:'Отмена',v:'cancel'},{label:'Удалить',v:'ok',cls:'dan'}]});
+ if(r.v!=='ok')return;await delBlob(f.id);S.files=S.files.filter(x=>x!==f);save();back();updStorage();toast('Файл удалён');
+}
+
+/* ===== Обработка фото ===== */
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
+const toBlob=(c,t,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('toBlob')),t,q));
+const viaImg=blob=>new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),0)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u});
+async function decode(blob){try{return await createImageBitmap(blob,{imageOrientation:'from-image'})}catch(e){return viaImg(blob)}}
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)});
+async function heicToJpeg(file){
+ if(!window.heic2any)await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+ const out=await window.heic2any({blob:file,toType:'image/jpeg',quality:.92});return Array.isArray(out)?out[0]:out;
+}
+async function importFile(file){
+ let src;
+ try{src=await decode(file)}catch(e){
+  if(/hei[cf]/i.test(file.type)||/\.hei[cf]$/i.test(file.name||''))src=await viaImg(await heicToJpeg(file));else throw e;
+ }
+ const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,k=Math.min(1,2400/Math.max(W,H));
+ const c=cv(Math.round(W*k),Math.round(H*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src.close?.();
+ const b=await toBlob(c,'image/jpeg',.92);c.width=c.height=0;return b;
+}
+const FULL=[[0,0],[1,0],[1,1],[0,1]];
+const isFull=q=>!q||q.every((p,i)=>Math.abs(p[0]-FULL[i][0])<.004&&Math.abs(p[1]-FULL[i][1])<.004);
+async function renderPage(p,max,filter,noQuad){
+ const src=await decode(p.blob);
+ const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,k=Math.min(1,max/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),sw=p.rot%180!==0;
+ const c=cv(sw?h:w,sw?w:h),x=c.getContext('2d',{willReadFrequently:true});
+ x.imageSmoothingQuality='high';x.translate(c.width/2,c.height/2);x.rotate(p.rot*Math.PI/180);x.drawImage(src,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);src.close?.();
+ let out=c;
+ if(!noQuad&&!isFull(p.quad))out=warp(c,p.quad);
+ if(filter&&filter!=='orig')applyFilter(out,filter);
+ return out;
+}
+function homography(s,d){
+ const A=[],b=[];
+ for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-x*u,-y*u]);b.push(u);A.push([0,0,0,x,y,1,-x*v,-y*v]);b.push(v)}
+ for(let c=0;c<8;c++){
+  let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+  [A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+  const pv=A[c][c]||1e-12;
+  for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/pv;if(!f)continue;for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}
+ }
+ return b.map((v,i)=>v/(A[i][i]||1e-12));
+}
+function warp(src,q){
+ const W=src.width,H=src.height,P=q.map(([x,y])=>[x*W,y*H]),dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ let ow=(dd(P[0],P[1])+dd(P[3],P[2]))/2,oh=(dd(P[0],P[3])+dd(P[1],P[2]))/2;
+ const k=Math.min(1,Math.max(W,H)/Math.max(ow,oh,1));ow=Math.max(8,Math.round(ow*k));oh=Math.max(8,Math.round(oh*k));
+ const h=homography([[0,0],[ow,0],[ow,oh],[0,oh]],P);
+ const sd=src.getContext('2d').getImageData(0,0,W,H).data;
+ const out=cv(ow,oh),oc=out.getContext('2d',{willReadFrequently:true}),od=oc.createImageData(ow,oh),o=od.data,row=W*4;
+ for(let y=0,j=0;y<oh;y++){
+  for(let x=0;x<ow;x++,j+=4){
+   const z=h[6]*x+h[7]*y+1;
+   let sx=(h[0]*x+h[1]*y+h[2])/z,sy=(h[3]*x+h[4]*y+h[5])/z;
+   sx=sx<0?0:sx>W-1.001?W-1.001:sx;sy=sy<0?0:sy>H-1.001?H-1.001:sy;
+   const ix=sx|0,iy=sy|0,ax=sx-ix,ay=sy-iy,i=iy*row+ix*4;
+   for(let c=0;c<3;c++){const t=sd[i+c]+(sd[i+4+c]-sd[i+c])*ax,bt=sd[i+row+c]+(sd[i+row+4+c]-sd[i+row+c])*ax;o[j+c]=t+(bt-t)*ay}
+   o[j+3]=255;
+  }
+ }
+ oc.putImageData(od,0,0);src.width=src.height=0;return out;
+}
+function applyFilter(c,f){
+ const x=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height,id=x.getImageData(0,0,w,h),d=id.data;
+ if(f==='enh'){
+  const hs=new Uint32Array(256);for(let i=0;i<d.length;i+=4)hs[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
+  const N=w*h;let a=0,lo=0,hi=255;for(let v=0;v<256;v++){a+=hs[v];if(a<N*.01)lo=v;if(a>=N*.985){hi=v;break}}
+  if(hi-lo<40)return;
+  const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=255*Math.pow(clamp((v-lo)/(hi-lo)),.92);
+  for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
+ }else{
+  const g=new Float32Array(w*h);for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
+  const B=Math.max(16,Math.round(Math.max(w,h)/40)),gw=Math.ceil(w/B),gh=Math.ceil(h/B);
+  let bg=new Float32Array(gw*gh);
+  for(let by=0;by<gh;by++)for(let bx=0;bx<gw;bx++){
+   const x0=bx*B,y0=by*B,x1=Math.min(w,x0+B),y1=Math.min(h,y0+B);let s=0,n=0;
+   for(let y=y0;y<y1;y+=2)for(let xx=x0;xx<x1;xx+=2){s+=g[y*w+xx];n++}
+   const m=s/n;let s2=0,n2=0;
+   for(let y=y0;y<y1;y+=2)for(let xx=x0;xx<x1;xx+=2){const v=g[y*w+xx];if(v>=m){s2+=v;n2++}}
+   bg[by*gw+bx]=n2?s2/n2:m;
+  }
+  const nb=(a,fn)=>{const o=new Float32Array(a.length);for(let y=0;y<gh;y++)for(let xx=0;xx<gw;xx++){let acc=fn==='max'?0:0,cnt=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=xx+dx,Y=y+dy;if(X<0||Y<0||X>=gw||Y>=gh)continue;const v=a[Y*gw+X];if(fn==='max'){if(v>acc)acc=v}else{acc+=v;cnt++}}o[y*gw+xx]=fn==='max'?acc:acc/cnt}return o};
+  bg=nb(nb(bg,'max'),'avg');
+  for(let y=0;y<h;y++){
+   const fy=clamp((y+.5)/B-.5,0,gh-1),y0=fy|0,y1=Math.min(gh-1,y0+1),ay=fy-y0;
+   for(let xx=0;xx<w;xx++){
+    const fx=clamp((xx+.5)/B-.5,0,gw-1),x0=fx|0,x1=Math.min(gw-1,x0+1),ax=fx-x0;
+    const t=bg[y0*gw+x0]+(bg[y0*gw+x1]-bg[y0*gw+x0])*ax,bt=bg[y1*gw+x0]+(bg[y1*gw+x1]-bg[y1*gw+x0])*ax,b=t+(bt-t)*ay;
+    let v=g[y*w+xx]/(b<1?1:b)*255;v=(v-100)*255/128;v=v<0?0:v>255?255:v;
+    const i=(y*w+xx)*4;d[i]=d[i+1]=d[i+2]=v;
+   }
+  }
+ }
+ x.putImageData(id,0,0);
+}
+
+/* ===== Сборка PDF (без библиотек) ===== */
+const h4=n=>n.toString(16).toUpperCase().padStart(4,'0');
+const pdfStr=t=>'<FEFF'+[...String(t)].map(ch=>{const u=ch.codePointAt(0);if(u>0xffff){const v=u-0x10000;return h4(0xD800+(v>>10))+h4(0xDC00+(v&1023))}return h4(u)}).join('')+'>';
+function makePDF(imgs,title){
+ const enc=new TextEncoder(),parts=[],offs=[];let pos=0;
+ const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);pos+=b.length};
+ put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+ const n=imgs.length,total=3+3*n;
+ const obj=(i,s)=>{offs[i]=pos;put(`${i} 0 obj\n${s}\nendobj\n`)};
+ const stream=(i,dict,bytes)=>{offs[i]=pos;put(`${i} 0 obj\n<<${dict}/Length ${bytes.length}>>\nstream\n`);put(bytes);put('\nendstream\nendobj\n')};
+ const d=new Date(),ts=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+ obj(2,`<</Type/Pages/Kids[${imgs.map((_,i)=>`${4+3*i} 0 R`).join(' ')}]/Count ${n}>>`);
+ obj(3,`<</Title ${pdfStr(title)}/Producer (Listok)/CreationDate (D:${ts})>>`);
+ imgs.forEach((im,i)=>{
+  const pg=4+3*i,W=595.28,H=+(W*im.h/im.w).toFixed(2);
+  obj(pg,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 ${pg+2} 0 R>>>>/Contents ${pg+1} 0 R>>`);
+  stream(pg+1,'',enc.encode(`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`));
+  stream(pg+2,`/Type/XObject/Subtype/Image/Width ${im.w}/Height ${im.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode`,im.bytes);
+ });
+ const xref=pos;let s=`xref\n0 ${total+1}\n0000000000 65535 f \n`;
+ for(let i=1;i<=total;i++)s+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ put(s+`trailer\n<</Size ${total+1}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+
+/* ===== Создание PDF: шаги ===== */
+let C=null;
+function openCreate(sid,ti){
+ const s=subj(sid)||subj(S.lastSid)||S.subjects[0];
+ const type=s?(ti!=null&&s.types[ti]!=null?s.types[ti]:(s.id===S.lastSid&&s.types.includes(S.lastType)?S.lastType:s.types[0])):'';
+ C={step:'pages',pages:[],filter:S.settings.filter||'bw',sid:s?.id||'',type,title:'',deadline:'',name:'',nameEdited:false};
+ $('#ov').classList.add('on');document.body.style.overflow='hidden';renderSheet();
+}
+function closeCreate(){C=null;$('#ov').classList.remove('on');$('#sheet').innerHTML='';document.body.style.overflow=''}
+const fileInputs=()=>`<button class="btn pri" data-act="pick" data-k="cam">${ic('cam')}Снять</button><button class="btn gh" data-act="pick" data-k="gal">${ic('img')}Из галереи</button>`;
+function pageCard(p,i,n){
+ return `<div class="pg"><div class="im">${p.prev?`<img src="${p.prev}" alt="Страница ${i+1}">`:'<span class="spin"></span>'}<span class="n">${i+1}</span></div><div class="tl"><button data-act="pL" data-i="${i}" aria-label="Сдвинуть назад" ${i===0?'disabled':''}>${ic('back')}</button><button data-act="pRot" data-i="${i}" aria-label="Повернуть" ${p.blob?'':'disabled'}>${ic('rot')}</button><button data-act="pCrop" data-i="${i}" aria-label="Обрезать" ${p.blob?'':'disabled'}>${ic('crop')}</button><button data-act="pDel" data-i="${i}" aria-label="Удалить страницу">${ic('trash')}</button><button data-act="pR" data-i="${i}" aria-label="Сдвинуть вперёд" ${i===n-1?'disabled':''}>${ic('right')}</button></div></div>`;
+}
+function renderSheet(){
+ if(!C)return;
+ const sh=$('#sheet'),old=sh.querySelector('.sbd')?.scrollTop||0,n=C.pages.length;
+ let body,foot;
+ if(C.step==='pages'){
+  body=!n?`<div class="pick" id="drop"><div class="big">${ic('img')}</div><h3>Добавь фото работы</h3><p class="mut">Можно сразу несколько страниц — JPG, PNG или HEIC с айфона.</p><div class="pbtns">${fileInputs()}</div></div>`
+  :`<div class="seg" role="group" aria-label="Обработка">${Object.entries(FN).map(([k,t])=>`<button class="${C.filter===k?'on':''}" data-act="cFilter" data-f="${k}">${t}</button>`).join('')}</div>
+   <p class="fhint">${C.filter==='bw'?'«Скан» делает фон белым, а текст чётким — как после сканера.':C.filter==='enh'?'«Улучшить» добавляет яркости и контраста, цвета остаются.':'Фото без обработки.'} Чтобы выровнять лист, нажми на значок обрезки.</p>
+   <div class="pages" id="drop">${C.pages.map((p,i)=>pageCard(p,i,n)).join('')}<div class="pg addp"><p>Ещё страница</p>${fileInputs()}</div></div>`;
+  foot=`<button class="btn pri" data-act="cNext" ${n&&C.pages.every(p=>p.blob)?'':'disabled'}>Далее ${ic('right')}</button>`;
+ }else{
+  const s=subj(C.sid);if(!C.nameEdited)C.name=makeName({subject:s?.name,type:C.type,title:C.title});
+  const noMe=!S.settings.surname&&/\{Фамилия\}/.test(S.settings.tpl);
+  body=`${noMe?'<div class="warn">Фамилия и группа ещё не заполнены — укажи их в «Настройках», и они будут подставляться в название сами.</div>':''}
+  <div class="fld"><label for="cS">Предмет</label><select id="cS" class="inp">${S.subjects.map(x=>`<option value="${esc(x.id)}" ${x.id===C.sid?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="__new" ${s?'':'selected'}>+ Новый предмет…</option></select></div>
+  <div class="fld"><label for="cT">Раздел</label><select id="cT" class="inp" ${s?'':'disabled'}>${(s?.types||[]).map(t=>`<option ${t===C.type?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div class="two"><div class="fld"><label for="cW">Работа</label><input id="cW" class="inp" value="${esc(C.title)}" placeholder="ЛР 3, ПЗ 5…" maxlength="60"></div>
+  <div class="fld"><label for="cD">Дедлайн, если есть</label><input id="cD" type="date" class="inp" value="${esc(C.deadline)}"></div></div>
+  <div class="fld"><label for="cN">Название файла</label><div class="nm"><input id="cN" class="inp" value="${esc(C.name)}" spellcheck="false"><span>.pdf</span></div><small>Собирается по шаблону из настроек, можно поправить вручную.</small></div>
+  <div class="sum glass">${ic('img')}${n} ${plural(n,'страница','страницы','страниц')} · обработка «${FN[C.filter]}»</div>`;
+  foot=`<button class="btn gh" data-act="cBack">${ic('back')}Назад</button><button class="btn pri" data-act="cCreate" ${s?'':'disabled'}>${ic('check')}Создать PDF</button>`;
+ }
+ sh.innerHTML=`<div class="shd"><button class="icb" data-act="cClose" aria-label="Закрыть">${ic('x')}</button><h3>${C.step==='pages'?'Новый PDF':'Куда положить'}</h3><small>${C.step==='pages'?'Шаг 1 из 2':'Шаг 2 из 2'}</small></div><div class="sbd">${body}</div><div class="sft">${foot}</div>`;
+ sh.querySelector('.sbd').scrollTop=old;
+}
+async function addFiles(list){
+ if(!C)return;
+ const fresh=[...list].filter(f=>/^image\//.test(f.type)||/\.(hei[cf]|jpe?g|png|webp)$/i.test(f.name||'')).map(file=>({id:uid(),file,blob:null,rot:0,quad:null,prev:null,ver:0}));
+ if(!fresh.length)return toast('Нужны фотографии');
+ C.pages.push(...fresh);renderSheet();
+ for(const p of fresh){
+  try{p.blob=await importFile(p.file);p.file=null;await preview(p)}
+  catch(e){if(C){C.pages=C.pages.filter(x=>x!==p);toast(`Не удалось открыть «${p.file?.name||'фото'}»`)}}
+  renderSheet();
+ }
+}
+async function preview(p){
+ const v=++p.ver;
+ const c=await renderPage(p,560,C.filter);
+ if(v!==p.ver||!C)return;
+ p.prev=c.toDataURL('image/jpeg',.8);c.width=c.height=0;
+}
+async function reprev(ps){for(const p of ps){if(!C)return;if(!p.blob)continue;await preview(p);renderSheet()}}
+function rotQuad(q){if(!q)return null;const r=([x,y])=>[1-y,x];return[r(q[3]),r(q[0]),r(q[1]),r(q[2])]}
+async function createPDF(){
+ const s=subj(C.sid);if(!s)return toast('Выбери предмет');
+ const name=cleanName(C.name)||makeName({subject:s.name,type:C.type,title:C.title});
+ const imgs=[],thumbs=[],n=C.pages.length;
+ try{
+  for(let i=0;i<n;i++){
+   busy(`Собираю PDF… ${i+1} из ${n}`);
+   const c=await renderPage(C.pages[i],2200,C.filter);
+   const b=await toBlob(c,'image/jpeg',C.filter==='bw'?.8:.86);
+   imgs.push({w:c.width,h:c.height,bytes:new Uint8Array(await b.arrayBuffer())});
+   const tw=Math.min(320,c.width),t=cv(tw,Math.round(c.height*tw/c.width));t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+   thumbs.push(t.toDataURL('image/jpeg',.72));t.width=c.width=0;
+  }
+  const pdf=makePDF(imgs,name);
+  const f={id:uid(),sid:s.id,type:C.type,title:C.title.trim(),name,created:Date.now(),deadline:C.deadline||'',status:'ready',pages:n,size:pdf.size,thumb:thumbs[0]};
+  await putBlob(f.id,{pdf,thumbs});
+  S.files.push(f);S.lastSid=s.id;S.lastType=C.type;S.settings.filter=C.filter;save();
+  try{navigator.storage?.persist?.()}catch(e){}
+  unbusy();closeCreate();hist=[{view:'home'},{view:'subject',sid:s.id}];nav={view:'file',fid:f.id};render(true);updStorage();toast('PDF готов');
+ }catch(e){unbusy();toast('Не получилось собрать PDF, попробуй ещё раз')}
+}
+
+/* ===== Обрезка с выравниванием ===== */
+let CR=null;
+async function openCrop(i){
+ const p=C.pages[i];if(!p?.blob)return;
+ busy('Открываю…');
+ const c=await renderPage(p,1400,null,true);unbusy();
+ CR={i,q:(p.quad||FULL).map(a=>[...a]),c,drag:-1};
+ const el=$('#crop');
+ el.innerHTML=`<div class="shd"><button class="icb" data-act="crCancel" aria-label="Отмена">${ic('x')}</button><h3>Обрезка · стр. ${i+1}</h3><button class="btn gh" style="height:44px;padding:0 14px;font-size:14px" data-act="crReset">Весь кадр</button></div>
+ <div class="cstage" id="cstage"><div class="cwrap" id="cwrap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="cmask" fill="rgba(5,4,10,.6)" fill-rule="evenodd"/><polygon id="cpoly" fill="none" stroke="#a396ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${[0,1,2,3].map(k=>`<div class="hd" data-h="${k}" role="slider" aria-label="Угол ${k+1}" tabindex="0"></div>`).join('')}</div></div>
+ <p class="chint">Перетащи кружки к углам листа — страница выровняется.</p>
+ <div class="sft"><button class="btn pri" data-act="crDone">${ic('check')}Готово</button></div>`;
+ $('#cwrap').prepend(c);
+ el.classList.add('on');fitCrop();drawCrop();
+ const w=$('#cwrap');
+ w.onpointerdown=e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();CR.drag=+h.dataset.h;h.setPointerCapture(e.pointerId)};
+ w.onpointermove=e=>{if(!CR||CR.drag<0)return;const r=w.getBoundingClientRect();CR.q[CR.drag]=[clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)];drawCrop()};
+ w.onpointerup=w.onpointercancel=()=>{if(CR)CR.drag=-1};
+}
+function fitCrop(){
+ if(!CR)return;const st=$('#cstage'),w=$('#cwrap');if(!st||!w)return;
+ const aw=st.clientWidth-60,ah=st.clientHeight-60,k=Math.min(aw/CR.c.width,ah/CR.c.height);
+ w.style.width=Math.max(40,CR.c.width*k)+'px';w.style.height=Math.max(40,CR.c.height*k)+'px';
+}
+function drawCrop(){
+ const q=CR.q.map(([x,y])=>[x*100,y*100]);
+ $('#cpoly').setAttribute('points',q.map(p=>p.join(',')).join(' '));
+ $('#cmask').setAttribute('d',`M-1 -1H101V101H-1Z M${q.map(p=>p.join(' ')).join(' L')} Z`);
+ document.querySelectorAll('#cwrap .hd').forEach((h,k)=>{h.style.left=q[k][0]+'%';h.style.top=q[k][1]+'%'});
+}
+function closeCrop(){if(CR){CR.c.width=CR.c.height=0;CR=null}$('#crop').classList.remove('on');$('#crop').innerHTML=''}
+
+/* ===== События ===== */
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+ const a=el.dataset.act,id=el.dataset.id,i=+el.dataset.i,f=nav.view==='file'?fileById(nav.fid):null;
+ switch(a){
+  case'go':go({view:el.dataset.v},false);break;
+  case'back':back();break;
+  case'create':openCreate(el.dataset.sid,el.dataset.ti!=null?+el.dataset.ti:null);break;
+  case'subj':go({view:'subject',sid:id});break;
+  case'subjMenu':editSubject(id);break;
+  case'addSubj':if(await addSubject())render();break;
+  case'type':go({view:'type',sid:nav.sid,ti:i});break;
+  case'typeMenu':editType(i);break;
+  case'addType':addType();break;
+  case'open':go({view:'file',fid:id});break;
+  case'status':if(f){f.status=el.dataset.s;save();render();toast(f.status==='done'?'Отмечено как сдано':'Статус: готово')}break;
+  case'clearDl':if(f){f.deadline='';save();render()}break;
+  case'save':if(f)saveFile(f);break;
+  case'rename':if(f)renameFile(f);break;
+  case'move':if(f)moveFile(f);break;
+  case'delFile':if(f)delFile(f);break;
+  case'tok':{const t=$('#sTpl'),ins=`{${el.dataset.t}}`,p0=t.selectionStart??t.value.length,p1=t.selectionEnd??p0;const sep=p0>0&&!/[_\s-]$/.test(t.value.slice(0,p0))?'_':'';t.value=t.value.slice(0,p0)+sep+ins+t.value.slice(p1);S.settings.tpl=t.value;save();updEx();break}
+  case'tplReset':S.settings.tpl=DEF_SET.tpl;save();render();break;
+  case'wipe':{const r=await dialog({title:'Удалить все данные?',text:'Все PDF, предметы и настройки сотрутся с этого устройства. Вернуть их не получится.',buttons:[{label:'Отмена',v:'cancel'},{label:'Удалить всё',v:'ok',cls:'dan'}]});
+   if(r.v!=='ok')break;for(const x of S.files)await delBlob(x.id);S={subjects:[],files:[],settings:{...DEF_SET},seedNote:false};seed();save();go({view:'home'},false);updStorage();toast('Данные удалены');break}
+  case'cClose':{if(C&&C.pages.length){const r=await dialog({title:'Закрыть без сохранения?',text:'Добавленные страницы пропадут.',buttons:[{label:'Остаться',v:'cancel'},{label:'Закрыть',v:'ok',cls:'dan'}]});if(r.v!=='ok')break}closeCreate();break}
+  case'cFilter':if(C&&C.filter!==el.dataset.f){C.filter=el.dataset.f;renderSheet();reprev([...C.pages])}break;
+  case'pL':case'pR':{const j=a==='pL'?i-1:i+1;if(C&&C.pages[j]){[C.pages[i],C.pages[j]]=[C.pages[j],C.pages[i]];renderSheet()}break}
+  case'pRot':{const p=C?.pages[i];if(p){p.rot=(p.rot+90)%360;p.quad=rotQuad(p.quad);p.prev=null;renderSheet();await preview(p);renderSheet()}break}
+  case'pick':{const inp=$(el.dataset.k==='cam'?'#fiCam':'#fiGal');try{inp.value='';inp.click()}catch(err){toast('Не получилось открыть выбор фото')}break}
+  case'pCrop':openCrop(i);break;
+  case'pDel':if(C){C.pages.splice(i,1);renderSheet()}break;
+  case'cNext':if(C){C.step='details';renderSheet()}break;
+  case'cBack':if(C){C.step='pages';renderSheet()}break;
+  case'cCreate':if(C)createPDF();break;
+  case'crCancel':closeCrop();break;
+  case'crReset':if(CR){CR.q=FULL.map(x=>[...x]);drawCrop()}break;
+  case'crDone':{if(!CR||!C)break;const p=C.pages[CR.i];p.quad=isFull(CR.q)?null:CR.q;closeCrop();p.prev=null;renderSheet();await preview(p);renderSheet();break}
+ }
+});
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}
+ if(e.key==='Escape'&&!$('#dlg').classList.contains('on')){if(CR)closeCrop();else if(C)$('[data-act=cClose]')?.click()}
+});
+document.addEventListener('input',e=>{
+ const t=e.target,st=S.settings;
+ if(t.id==='q')return doSearch(t.value);
+ if(t.id==='sSur'){st.surname=t.value.trim();save();updEx()}
+ if(t.id==='sGr'){st.group=t.value.trim();save();updEx()}
+ if(t.id==='sTpl'){st.tpl=t.value;save();updEx()}
+ if(!C)return;
+ if(t.id==='cW'){C.title=t.value;autoName()}
+ if(t.id==='cN'){C.name=t.value;C.nameEdited=true}
+});
+function autoName(){if(!C||C.nameEdited)return;const s=subj(C.sid);C.name=makeName({subject:s?.name,type:C.type,title:C.title});const n=$('#cN');if(n)n.value=C.name}
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.dataset.inp){const fs=[...t.files];t.value='';addFiles(fs);return}
+ if(t.id==='fdl'){const f=fileById(nav.fid);if(f){f.deadline=t.value;save();render()}}
+ if(!C)return;
+ if(t.id==='cS'){if(t.value==='__new'){const id=await addSubject();if(id){C.sid=id;C.type=subj(id).types[0]}renderSheet()}else{C.sid=t.value;C.type=subj(t.value).types[0];renderSheet()}}
+ if(t.id==='cT'){C.type=t.value;autoName()}
+ if(t.id==='cD')C.deadline=t.value;
+});
+const ov=$('#ov');
+ov.addEventListener('dragover',e=>{if(C?.step!=='pages')return;e.preventDefault();$('#drop')?.classList.add('drag')});
+ov.addEventListener('dragleave',e=>{if(e.target.id==='drop')e.target.classList.remove('drag')});
+ov.addEventListener('drop',e=>{if(C?.step!=='pages')return;e.preventDefault();$('#drop')?.classList.remove('drag');addFiles(e.dataTransfer.files)});
+addEventListener('resize',()=>{if(CR){fitCrop();drawCrop()}});
+
+/* ===== Запуск ===== */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({nav,hist}));
+async function start(d){
+ try{db=await openDB()}catch(e){db=null;persistOK=false}
+ try{const st=await kvGet('state');if(st&&Array.isArray(st.subjects)){S=Object.assign(S,st);S.settings={...DEF_SET,...st.settings}}else{seed();save()}}catch(e){seed()}
+ if(d&&d.nav&&VIEWS[d.nav.view]){nav=d.nav;hist=Array.isArray(d.hist)?d.hist:[]}
+ renderChrome();render();updStorage();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+if(!hot&&'serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+</script>
+</body>
+</html>
