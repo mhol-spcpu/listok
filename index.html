@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Листок</title>
-<meta name="claude:search" content="Мобильный сайт-конвертер: фотографии тетрадей и листов превращаются в аккуратные PDF и раскладываются по папкам предметов и разделов. Можно повернуть и обрезать лист с выравниванием перспективы, включить режим скана, задать шаблон названия файла, дедлайн и статус «сдано». Тёмный интерфейс с фиолетовым акцентом и матовым стеклом, похож на файловый менеджер или облачный диск.">
+<meta name="claude:search" content="Мобильный сайт-конвертер: фотографии тетрадей и листов превращаются в аккуратные PDF и раскладываются по папкам предметов и разделов. Сайт сам находит края листа и выравнивает его, страницы бывают цветными или чёрно-белыми, готовый PDF можно дополнить. Есть шаблон названия, дедлайны, статус «сдано» и резервная копия. Тёмный интерфейс с фиолетовым акцентом и матовым стеклом, похож на файловый менеджер или облачный диск.">
 <meta name="theme-color" content="#0a0911">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -129,7 +129,7 @@ section{margin-bottom:34px}
 .lnk{color:var(--mut);font-size:14px;font-weight:500;display:inline-flex;gap:4px;align-items:center;min-height:44px}
 .lnk:hover{color:var(--ink)}
 .lnk .i{width:18px;height:18px}
-.note{font-size:13px;color:var(--dim);margin:-6px 0 14px}
+.note{font-size:13px;color:var(--mut);margin:-6px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .grid.sm{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 @media(min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}.grid.sm{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
@@ -228,11 +228,24 @@ input[type=date].inp{min-width:0;display:flex;align-items:center}
 .pick .big .i{width:36px;height:36px}
 .pick h3{font-size:22px}
 .pbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
-.fhint{font-size:13px;color:var(--dim);margin-top:8px}
+.fhint{font-size:13px;color:var(--mut);margin-top:10px}
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px;border-radius:18px}
 .pg{border-radius:18px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;flex-direction:column}
 .pg .im{position:relative;aspect-ratio:3/4;background:#15131f;display:grid;place-items:center}
 .pg .im img{width:100%;height:100%;object-fit:contain}
+.pg .im{cursor:pointer}
+.pg .cb{position:absolute;top:0;right:0;padding:8px;min-width:44px;min-height:44px;display:flex;justify-content:flex-end;align-items:flex-start}
+.pg .cb span{display:flex;align-items:center;gap:5px;background:rgba(10,9,17,.78);font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;color:#fff}
+.pg .cb span::before{content:"";width:9px;height:9px;border-radius:50%;background:linear-gradient(90deg,#fff 50%,#77738a 50%)}
+.pg .cb.col span::before{background:conic-gradient(#ff6b6b,#ffb648,#5fd07a,#4f8bff,#c06bff,#ff6b6b)}
+.pg .nf{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(60,42,10,.92);color:#ffcf86;font-size:12px;font-weight:600;line-height:1.3;padding:6px 9px;border-radius:10px;text-align:center}
+.segs{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.segs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.crf .btn{padding:0 8px;font-size:14px}
+.nudge{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:18px;margin-bottom:28px}
+.nudge p{flex:1 1 200px;font-size:14px;color:var(--mut)}
+.nudge b{display:block;color:var(--ink);font-size:15px}
+.nudge .btn{height:44px;padding:0 14px;font-size:14px}
 .pg .n{position:absolute;top:8px;left:8px;background:rgba(10,9,17,.75);font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px}
 .pg .tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
 .pg .tl button{height:44px;display:grid;place-items:center;color:var(--mut)}
@@ -279,6 +292,7 @@ input[type=date].inp{min-width:0;display:flex;align-items:center}
 <div class="busy" id="busy"><div class="bx glass"><span class="spin"></span><b id="busyT">Минутку…</b></div></div>
 <input id="fiCam" class="vh" type="file" accept="image/*" capture="environment" data-inp="1" tabindex="-1" aria-hidden="true">
 <input id="fiGal" class="vh" type="file" accept="image/*,.heic,.heif" multiple data-inp="1" tabindex="-1" aria-hidden="true">
+<input id="fiZip" class="vh" type="file" accept=".zip,application/zip,application/x-zip-compressed" tabindex="-1" aria-hidden="true">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -291,7 +305,6 @@ const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const COLORS=['#7c6cff','#4f8bff','#2fc4b2','#ff6fa8','#ffb648','#5fd07a','#ff6b6b','#4cc9f0'];
 const DEF_TYPES=['Лабораторные','Практические','РГР','Контрольные','Другое'];
 const TOKENS=['Фамилия','Группа','Предмет','Раздел','Работа','Дата'];
-const FN={orig:'Оригинал',enh:'Улучшить',bw:'Скан'};
 
 const I={
 folder:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2.2 2.2h7.2A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
@@ -312,6 +325,8 @@ cam:'<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.8-2.5h5.8L16.7 6h1.8A2.5 2.5 0 0 
 img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
 edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
 dots:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
+pages:'<rect x="8" y="3" width="12.5" height="15" rx="2.2"/><path d="M16 21H6.5a3 3 0 0 1-3-3V7"/>',
+share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.7 7.4-4.3M8.3 13.3l7.4 4.3"/>',
 move:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2.2 2.2h7.2A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M10 13.5h5m-2-2 2 2-2 2"/>'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -327,14 +342,19 @@ const pad=n=>String(n).padStart(2,'0');
 const dl=f=>{if(!f.deadline)return null;const n=daysLeft(f.deadline);const t=n<0?`просрочено на ${-n} ${plural(n,'день','дня','дней')}`:n===0?'сдать сегодня':n===1?'сдать завтра':`через ${n} ${plural(n,'день','дня','дней')}`;return{n,t,hot:f.status!=='done'&&n<=2}};
 
 /* ===== Состояние и хранение (IndexedDB на устройстве) ===== */
-const DEF_SET={surname:'',group:'',tpl:'{Фамилия}_{Группа}_{Предмет}_{Работа}',filter:'bw'};
+const DEF_SET={surname:'',group:'',tpl:'{Фамилия}_{Группа}_{Предмет}_{Работа}',scan:true,color:false};
 let S={subjects:[],files:[],settings:{...DEF_SET},seedNote:false};
 let nav={view:'home'},hist=[];
 let db=null,persistOK=true;const mem=new Map();
 const openDB=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('papochka',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('blobs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const r=fn(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)});
 async function kvGet(k){if(!db)return undefined;return tx('kv','readonly',s=>s.get(k))}
-async function putBlob(k,v){mem.set(k,v);if(!db)return;try{await tx('blobs','readwrite',s=>s.put(v,k));mem.delete(k)}catch(e){persistOK=false}}
+/* Возвращает false, если браузер не смог записать файл. Не хватило места с исходниками — пробуем без них */
+async function putBlob(k,v){
+ mem.set(k,v);if(!db)return false;
+ for(const x of v.src?[v,{pdf:v.pdf,thumbs:v.thumbs}]:[v])try{await tx('blobs','readwrite',s=>s.put(x,k));mem.delete(k);return true}catch(e){}
+ persistOK=false;return false;
+}
 async function getBlob(k){if(mem.has(k))return mem.get(k);if(!db)return undefined;try{return await tx('blobs','readonly',s=>s.get(k))}catch(e){return undefined}}
 async function delBlob(k){mem.delete(k);if(!db)return;try{await tx('blobs','readwrite',s=>s.delete(k))}catch(e){}}
 let saveT;
@@ -347,6 +367,7 @@ function seed(){
 const subj=id=>S.subjects.find(s=>s.id===id);
 const fileById=id=>S.files.find(f=>f.id===id);
 const filesOf=(sid,type)=>S.files.filter(f=>f.sid===sid&&(type==null||f.type===type));
+const taken=()=>S.files.reduce((a,f)=>a+(f.size||0)+(f.srcSize||0),0);
 const byNew=(a,b)=>b.created-a.created;
 
 /* ===== Названия файлов ===== */
@@ -369,7 +390,7 @@ function updChrome(){
  document.querySelectorAll('[data-act=go]').forEach(b=>{if(b.closest('#side,#tabs'))b.classList.toggle('on',b.dataset.v===root)});
 }
 async function updStorage(){
- let used=S.files.reduce((a,f)=>a+(f.size||0),0),q=0;
+ let used=taken(),q=0;
  try{const e=await navigator.storage?.estimate?.();if(e){q=e.quota||0}}catch(e){}
  const t=$('#stT'),b=$('#stB');if(!t)return;
  t.textContent=q?`${fmtSize(used)} из ${q>=1073741824?Math.round(q/1073741824)+' ГБ':fmtSize(q)}`:fmtSize(used);
@@ -392,13 +413,15 @@ function typeCard(s,t,i){
 }
 const listOr=(fs,emptyText)=>fs.length?`<div class="list">${fs.map(fileRow).join('')}</div>`:`<div class="empty glass">${emptyText}</div>`;
 
+const notBacked=()=>S.files.filter(f=>(f.updated||f.created)>(S.lastBackup||0)).length;
 function vHome(){
  const hot=S.files.filter(f=>f.deadline&&f.status!=='done').sort((a,b)=>a.deadline.localeCompare(b.deadline));
- const rec=[...S.files].sort(byNew).slice(0,5);
+ const rec=[...S.files].sort(byNew).slice(0,5),un=notBacked();
  return `<div class="top"><span class="mlogo">${logo()}</span><label class="search glass">${ic('search')}<input id="q" type="search" placeholder="Поиск по работам…" autocomplete="off" aria-label="Поиск по работам"></label></div>
  <div id="sres" hidden></div>
  <div id="homeBody">
  <div class="hero"><div><h1>Мои работы</h1><p>Фото тетради — PDF — нужная папка</p></div><button class="btn pri" data-act="create">${ic('plus')}Создать PDF</button></div>
+ ${un>=5&&un>=(S.nudgeAt||0)?`<div class="nudge glass"><p><b>Сделай копию работ</b>${un} ${plural(un,'файл лежит','файла лежат','файлов лежат')} только на этом устройстве.</p><button class="btn gh" data-act="nudgeLater">Позже</button><button class="btn pri" data-act="backup">Скачать копию</button></div>`:''}
  ${hot.length?`<section><div class="sh"><h2>Скоро сдавать</h2><button class="lnk" data-act="go" data-v="deadlines">Все ${ic('right')}</button></div><div class="hotrow">${hot.map(hotCard).join('')}</div></section>`:''}
  <section><div class="sh"><h2>Предметы</h2><button class="lnk" data-act="addSubj">${ic('plus')}Предмет</button></div>
  ${S.seedNote?'<p class="note">Стартовые папки для примера — переименуй или удали их через «⋯» на карточке.</p>':''}
@@ -429,9 +452,9 @@ function vFile(){
  <div class="fgrid">
  <div class="panel glass"><h3>Статус</h3><div class="seg" role="group" aria-label="Статус"><button class="${f.status!=='done'?'on':''}" data-act="status" data-s="ready">Готово</button><button class="${f.status==='done'?'on':''}" data-act="status" data-s="done">Сдано</button></div>
  <h3>Дедлайн</h3><div class="dlr"><input type="date" class="inp" id="fdl" value="${esc(f.deadline||'')}" aria-label="Дедлайн">${f.deadline?'<button class="btn gh" data-act="clearDl">Убрать</button>':''}</div>${d?`<p class="dlt ${d.hot?'hott':''}">${esc(d.t)}</p>`:'<p class="dlt">Без срока — работа не попадёт в «Скоро сдавать».</p>'}</div>
- <div class="panel glass"><h3>Сдать в ЭИОС</h3><ol class="steps"><li>Нажми <b>«Сохранить для сдачи»</b> — PDF попадёт в «Файлы» (iPhone) или «Загрузки» (Android).</li><li>Открой задание в ЭИОС → <b>«Добавить ответ на задание»</b>.</li><li>Нажми значок файла, выбери этот PDF и <b>«Сохранить»</b>.</li></ol>
+ <div class="panel glass"><h3>Сдать в ЭИОС</h3><ol class="steps"><li>Нажми <b>«Сохранить для сдачи»</b> — PDF попадёт в «Загрузки», а на iPhone выбери «Сохранить в Файлы».</li><li>Открой задание в ЭИОС → <b>«Добавить ответ на задание»</b>.</li><li>Нажми значок файла, выбери этот PDF и <b>«Сохранить»</b>.</li></ol>
  <button class="btn pri wide" data-act="save">${ic('dl')}Сохранить для сдачи</button></div></div>
- <div class="facts"><button class="btn gh" data-act="rename">${ic('edit')}Переименовать</button><button class="btn gh" data-act="move">${ic('move')}Переместить</button><button class="btn dan" data-act="delFile">${ic('trash')}Удалить</button></div>`;
+ <div class="facts"><button class="btn gh" data-act="editPages">${ic('pages')}Изменить страницы</button>${canShare()?`<button class="btn gh" data-act="share">${ic('share')}Поделиться</button>`:''}<button class="btn gh" data-act="rename">${ic('edit')}Переименовать</button><button class="btn gh" data-act="move">${ic('move')}Переместить</button><button class="btn dan" data-act="delFile">${ic('trash')}Удалить</button></div>`;
 }
 function vRecent(){return `<div class="hero"><div><h1>Недавние</h1><p>Все PDF, новые сверху</p></div></div>${listOr([...S.files].sort(byNew),'Пока ни одного PDF.')}`}
 function vDeadlines(){
@@ -453,7 +476,10 @@ function vSettings(){
  <p class="ex">Пример: <b id="tplEx"></b></p></div>
  <div class="panel glass"><h3>Хранилище</h3>
  ${persistOK?'':'<div class="warn">Этот браузер не даёт сохранять файлы — после закрытия они пропадут.</div>'}
- <p>Файлы не уходят в интернет и лежат в памяти браузера на этом устройстве. Сейчас занято: <b style="color:var(--ink)">${fmtSize(S.files.reduce((a,f)=>a+(f.size||0),0))}</b>.</p>
+ <p>Файлы не уходят в интернет и лежат в памяти браузера на этом устройстве. Сейчас занято: <b style="color:var(--ink)">${fmtSize(taken())}</b>.</p>
+ <h3>Резервная копия</h3>
+ <p>Один архив со всеми PDF по папкам. Пригодится, если потеряешь телефон или очистишь браузер. ${S.lastBackup?`Последняя копия: <b style="color:var(--ink)">${fmtDate(S.lastBackup)}</b>.`:'Копий пока не было.'}</p>
+ <div class="facts"><button class="btn gh" data-act="backup" ${S.files.length?'':'disabled'}>${ic('dl')}Скачать копию</button><button class="btn gh" data-act="restore">${ic('rot')}Восстановить</button></div>
  <h3>Установка на телефон</h3>
  <p><b style="color:var(--ink)">iPhone:</b> Safari → «Поделиться» → «На экран Домой». <b style="color:var(--ink)">Android:</b> меню Chrome ⋮ → «Добавить на главный экран». Так файлы не сотрутся, а сайт будет открываться как приложение.</p>
  <button class="btn dan" style="margin-top:18px" data-act="wipe">${ic('trash')}Удалить все данные</button></div></div>`;
@@ -550,20 +576,26 @@ async function editType(i){
 
 /* ===== Сохранение PDF для сдачи ===== */
 let DL;const dlReady=(async()=>{try{DL=(await window.claude?.use?.('downloads'))??null}catch(e){DL=null}return DL})();
+/* Android и компьютер — сразу в «Загрузки», iPhone — через меню «Сохранить в Файлы» */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const asFile=(blob,name)=>new File([blob],name,{type:blob.type||'application/pdf'});
+function canShare(){try{return !window.claude&&!!navigator.canShare?.({files:[new File(['1'],'a.pdf',{type:'application/pdf'})]})}catch(e){return false}}
+async function shareNative(blob,name){try{await navigator.share({files:[asFile(blob,name)]});return true}catch(e){return e.name==='AbortError'?false:null}}
 async function nativeSave(blob,name){
- try{const file=new File([blob],name,{type:'application/pdf'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e.name==='AbortError')return false}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return true;
+ if(isIOS&&navigator.canShare?.({files:[asFile(blob,name)]})){const r=await shareNative(blob,name);if(r!==null)return r}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);return true;
+}
+/* true — сохранено, false — отменено или не вышло */
+async function saveOut(blob,name){
+ if(DL===undefined)await Promise.race([dlReady,new Promise(r=>setTimeout(r,3000))]);
+ if(!DL)return nativeSave(blob,name);
+ try{await DL.save({filename:name,data:blob});return true}
+ catch(e){const c=e?.code;if(c==='declined')return false;if(c==='host_unavailable'){toast('Здесь сохранение не работает — открой страницу в браузере');return false}if(c==='rate_limited'){toast('Окно сохранения уже открыто');return false}return nativeSave(blob,name)}
 }
 async function saveFile(f){
  const rec=await getBlob(f.id);
  if(!rec?.pdf)return toast('PDF не найден на этом устройстве');
- const name=f.name+'.pdf';let ok=false;
- if(DL===undefined)await Promise.race([dlReady,new Promise(r=>setTimeout(r,3000))]);
- if(DL){
-  try{await DL.save({filename:name,data:rec.pdf});ok=true}
-  catch(e){const c=e?.code;if(c==='declined')return;if(c==='host_unavailable')return toast('Здесь сохранение не работает — открой страницу в браузере');if(c==='rate_limited')return toast('Окно сохранения уже открыто');ok=await nativeSave(rec.pdf,name)}
- }else ok=await nativeSave(rec.pdf,name);
- if(!ok||f.status==='done')return;
+ if(!await saveOut(rec.pdf,f.name+'.pdf')||f.status==='done')return;
  const r=await dialog({title:'Отметить как сданное?',text:'Когда прикрепишь PDF в ЭИОС, отметь работу — она уйдёт из «Скоро сдавать». Можно сделать и позже на этой странице.',buttons:[{label:'Позже',v:'cancel'},{label:'Да, сдано',v:'ok',cls:'pri'}]});
  if(r.v==='ok'){f.status='done';save();render();toast('Отмечено как сдано')}
 }
@@ -591,6 +623,183 @@ async function heicToJpeg(file){
  if(!window.heic2any)await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
  const out=await window.heic2any({blob:file,toType:'image/jpeg',quality:.92});return Array.isArray(out)?out[0]:out;
 }
+/* ===== Автопоиск листа ===== */
+/* На вход — маленькая копия фото (около 360 px). На выход — 4 угла в долях кадра или null, если уверенности нет. */
+function findSheet(d,w,h){
+ const N=w*h;
+ /* 1. Каналы: R, G, B и «бумажность» (минимум из трёх: у бумаги он высокий, у дерева и кожи — низкий) */
+ const ch=[0,1,2].map(()=>new Float32Array(N));
+ for(let i=0,j=0;i<N;i++,j+=4){ch[0][i]=d[j];ch[1][i]=d[j+1];ch[2][i]=d[j+2]}
+ const pass=(a,r,max)=>{
+  const s=max?1:-1;let p=new Float32Array(N);for(let i=0;i<N;i++)p[i]=a[i]*s;
+  for(const[st,len,lines,ln]of[[1,w,h,w],[w,h,w,1]]){
+   for(let n=0;n<r;n++){const o=new Float32Array(N);
+    for(let l=0;l<lines;l++){let i=l*ln,u=p[i],v=u;for(let k=0;k<len;k++,i+=st){const z=k<len-1?p[i+st]:v;let m=v;if(u>m)m=u;if(z>m)m=z;o[i]=m;u=v;v=z}}
+    p=o}
+  }
+  if(!max)for(let i=0;i<N;i++)p[i]*=s;return p};
+ const blur=(a,n)=>{for(;n--;){const t=new Float32Array(N);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;t[i]=(a[x?i-1:i]+2*a[i]+a[x<w-1?i+1:i])/4}
+  const o=new Float32Array(N);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;o[i]=(t[y?i-w:i]+2*t[i]+t[y<h-1?i+w:i])/4}
+  a=o}return a};
+ /* Закрытие стирает буквы и клетку, но оставляет границы листа */
+ const C=ch.map(c=>blur(pass(pass(c,3,true),3,false),1));
+ const P=new Float32Array(N);for(let i=0;i<N;i++)P[i]=Math.min(C[0][i],C[1][i],C[2][i]);
+ /* 2. Карта границ */
+ const G=new Float32Array(N),GX=new Float32Array(N),GY=new Float32Array(N);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x;let b=0;
+  for(const c of C){
+   const gx=(c[i+1-w]+2*c[i+1]+c[i+1+w]-c[i-1-w]-2*c[i-1]-c[i-1+w])/4,gy=(c[i+w-1]+2*c[i+w]+c[i+w+1]-c[i-w-1]-2*c[i-w]-c[i-w+1])/4,m=gx*gx+gy*gy;
+   if(m>b){b=m;GX[i]=gx;GY[i]=gy}
+  }
+  G[i]=Math.sqrt(b);
+ }
+ const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ const area=q=>{let s=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];s+=a[0]*b[1]-a[1]*b[0]}return Math.abs(s)/2};
+ const meet=(a,b,c,e)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[e[0]-c[0],e[1]-c[1]],z=r[0]*s[1]-r[1]*s[0];if(Math.abs(z)<1e-6)return null;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/z;return[a[0]+t*r[0],a[1]+t*r[1]]};
+ /* Углы по часовой стрелке, первый — левый верхний */
+ const order=q=>{
+  const cx=q.reduce((a,p)=>a+p[0],0)/4,cy=q.reduce((a,p)=>a+p[1],0)/4;
+  const s=[...q].sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+  let k=0,m=1e9;s.forEach((p,i)=>{const v=p[0]+p[1];if(v<m){m=v;k=i}});
+  return[0,1,2,3].map(i=>s[(k+i)%4])};
+ const shapeOK=q=>{
+  for(let i=0;i<4;i++){
+   const p=q[i],a=q[(i+3)%4],b=q[(i+1)%4];
+   if(p[0]<-.03*w||p[0]>1.03*w||p[1]<-.03*h||p[1]>1.03*h||cross(a,p,b)<=0)return false;
+   const u=[a[0]-p[0],a[1]-p[1]],v=[b[0]-p[0],b[1]-p[1]],cs=(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)||1);
+   if(Math.abs(cs)>.64)return false;
+  }
+  const L=[0,1,2,3].map(i=>Math.hypot(q[i][0]-q[(i+1)%4][0],q[i][1]-q[(i+1)%4][1]));
+  return Math.min(L[0],L[2])/Math.max(L[0],L[2])>.45&&Math.min(L[1],L[3])/Math.max(L[1],L[3])>.45};
+ /* 3. Насколько похоже, что по этой стороне проходит край листа: внутри и снаружи должны быть разные цвета */
+ const at=(a,x,y)=>a[(y<0?0:y>h-1?h-1:y+.5|0)*w+(x<0?0:x>w-1?w-1:x+.5|0)];
+ const memo=new Map();
+ const side=(a,b)=>{
+  if(a.id&&b.id){const k=a.id*1000+b.id;let r=memo.get(k);if(!r){r=edge(a,b);memo.set(k,r)}return r}
+  return edge(a,b)};
+ const edge=(a,b)=>{
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,n=Math.max(12,Math.min(48,L/4|0));
+  let s=0,brd=0,sg=0,hit=0;
+  for(let k=0;k<n;k++){
+   const t=(k+.5)/n*.92+.04,x=a[0]+dx*t,y=a[1]+dy*t;
+   if(x-nx*3<1||y-ny*3<1||x-nx*3>w-2||y-ny*3>h-2){brd++;continue}
+   /* Сверяем и вплотную к линии, и подальше: у сгиба тетради по обе стороны бумага, у края листа — нет */
+   let D=0,F=0;const far=x-nx*11>=0&&y-ny*11>=0&&x-nx*11<w&&y-ny*11<h;
+   for(const c of C){const v=Math.abs(at(c,x+nx*4,y+ny*4)-at(c,x-nx*4,y-ny*4));if(v>D)D=v;if(far){const z=Math.abs(at(c,x+nx*11,y+ny*11)-at(c,x-nx*11,y-ny*11));if(z>F)F=z}}
+   const D0=D;if(far)D=Math.min(D,F*1.3);
+   let g=0;for(let o=-1.5;o<=1.5;o+=1.5){const v=at(G,x+nx*o,y+ny*o);if(v>g)g=v}
+   const i=(y+.5|0)*w+(x+.5|0),al=G[i]>1?Math.abs(GX[i]*nx+GY[i]*ny)/G[i]:0;
+   const v=Math.min(1,Math.max(0,(D-5)/16))*Math.min(1,g/9)*Math.min(1,Math.max(.1,(g/(D0+1)-.3)/.3))*(al>.8?1:.55);
+   s+=v;if(v>.35)hit++;
+   sg+=at(P,x+nx*4,y+ny*4)-at(P,x-nx*4,y-ny*4);
+  }
+  const m=n-brd;
+  return{s:(s+brd*.5)/n,hit:m?hit/m:0,brd:brd/n,sg:m?sg/m:0}};
+ const rate=q=>{
+  const A=area(q)/N;if(A<.1||!shapeOK(q))return null;
+  const S=[side(q[0],q[1]),side(q[1],q[2]),side(q[2],q[3]),side(q[3],q[0])],mn=Math.min(...S.map(x=>x.s)),av=S.reduce((a,x)=>a+x.s,0)/4,bs=S.filter(x=>x.brd>.6).length;
+  if(bs>3)return null;
+  const inv=S.filter(x=>x.brd<.6&&x.sg<-3).length;
+  return{q,S,mn,av,bs,A,v:av*.6+mn*.4+Math.min(A,.8)*.28-inv*.07-bs*.04}};
+ const cand=[];
+ const push=q=>{if(!q||q.some(p=>!p||!isFinite(p[0]+p[1])))return;const r=rate(order(q));if(r)cand.push(r)};
+ /* 4а. Кандидаты по яркости: самое большое светлое пятно при разных порогах */
+ const hs=new Uint32Array(256);for(let i=0;i<N;i++)hs[P[i]|0]++;
+ const lv=[];{let a=0,k=0;const ps=[.12,.2,.28,.36,.44,.52,.6,.68,.76,.84];for(let v=0;v<256&&k<ps.length;v++){a+=hs[v];while(k<ps.length&&a>=N*ps[k]){lv.push(v);k++}}
+  let sm=0,wb=0,sb=0,best=0,ot=128;for(let v=0;v<256;v++)sm+=v*hs[v];for(let v=0;v<256;v++){wb+=hs[v];if(!wb||wb===N)continue;sb+=v*hs[v];const mb=sb/wb,mf=(sm-sb)/(N-wb),q=wb*(N-wb)*(mb-mf)**2;if(q>best){best=q;ot=v}}lv.push(ot,ot*.85|0,ot*1.15|0)}
+ const lab=new Int32Array(N),st=new Int32Array(N);
+ for(const T of new Set(lv)){
+  lab.fill(0);let id=0,bi=0,bn=0;
+  for(let i=0;i<N;i++){
+   if(lab[i]||P[i]<=T)continue;
+   id++;let sp=0,n=0;st[sp++]=i;lab[i]=id;
+   while(sp){const j=st[--sp],x=j%w;n++;
+    if(x&&!lab[j-1]&&P[j-1]>T){lab[j-1]=id;st[sp++]=j-1}
+    if(x<w-1&&!lab[j+1]&&P[j+1]>T){lab[j+1]=id;st[sp++]=j+1}
+    if(j>=w&&!lab[j-w]&&P[j-w]>T){lab[j-w]=id;st[sp++]=j-w}
+    if(j<N-w&&!lab[j+w]&&P[j+w]>T){lab[j+w]=id;st[sp++]=j+w}}
+   if(n>bn){bn=n;bi=id}
+  }
+  if(bn<N*.08||bn>N*.985)continue;
+  const pts=[];
+  for(let y=0;y<h;y++){let l=-1,r=-1;for(let x=0;x<w;x++)if(lab[y*w+x]===bi){if(l<0)l=x;r=x}if(l>=0){pts.push([l,y]);if(r>l)pts.push([r,y])}}
+  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const half=a=>{const o=[];for(const p of a){while(o.length>1&&cross(o[o.length-2],o[o.length-1],p)<=0)o.pop();o.push(p)}o.pop();return o};
+  let H=[...half(pts),...half([...pts].reverse())];
+  if(H.length<4)continue;
+  while(H.length>4){
+   let b=1e9,bk=-1,bp=null;const n=H.length;
+   for(let i=0;i<n;i++){
+    const a=H[(i+n-1)%n],p=H[i],q=H[(i+1)%n],e=H[(i+2)%n],m=meet(a,p,e,q);
+    if(!m||cross(p,q,m)>=0)continue;
+    const s=area([p,m,q]);if(s<b){b=s;bk=i;bp=m}
+   }
+   if(bk<0)break;
+   const nx=(bk+1)%n;H[bk]=bp;H.splice(nx,1);
+  }
+  if(H.length===4)push(H);
+ }
+ /* 4б. Кандидаты по прямым линиям (Хаф) — выручает, когда лист лежит на светлом столе */
+ {
+  const TH=90,D=Math.hypot(w,h),R=Math.ceil(D)*2+1,acc=new Float32Array(TH*R),cs=[],sn=[];
+  for(let t=0;t<TH;t++){cs.push(Math.cos(t*Math.PI/TH));sn.push(Math.sin(t*Math.PI/TH))}
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+   const i=y*w+x,g=G[i];if(g<4)continue;
+   const nx=GX[i]/g,ny=GY[i]/g;
+   if(at(G,x+nx,y+ny)>g||at(G,x-nx,y-ny)>g)continue;
+   let a=Math.atan2(ny,nx);if(a<0)a+=Math.PI;const t0=Math.round(a/Math.PI*TH),wt=Math.min(1,g/16);
+   for(let k=-3;k<=3;k++){const t=(t0+k+TH)%TH;acc[t*R+Math.round(x*cs[t]+y*sn[t]+D)]+=wt}
+  }
+  const pick=ok=>{const o=[],u=new Uint8Array(acc.length);
+   for(let n=0;n<11;n++){
+    let b=0,k=-1;for(let t=0;t<TH;t++){if(!ok(t))continue;for(let r=0,j=t*R;r<R;r++,j++)if(acc[j]>b&&!u[j]){b=acc[j];k=j}}
+    if(k<0||b<Math.min(w,h)*.1)break;
+    const t=k/R|0,r=k%R-D;o.push([t,r]);
+    for(let a=-5;a<=5;a++)for(let e=-7;e<=7;e++){let T=t+a,q=r;if(T<0||T>=TH){T=(T+TH)%TH;q=-r}const j=Math.round(q+e+D);if(j>=0&&j<R)u[T*R+j]=1}
+   }
+   return o.map(([t,r])=>{const p=[r*cs[t],r*sn[t]];return[p,[p[0]-sn[t]*100,p[1]+cs[t]*100]]})};
+  const V=pick(t=>t<TH*.25||t>TH*.75),Hh=pick(t=>t>=TH*.25&&t<=TH*.75);
+  V.push([[0,0],[0,1]],[[w-1,0],[w-1,1]]);Hh.push([[0,0],[1,0]],[[0,h-1],[1,h-1]]);
+  let id=1;
+  const X=V.map(v=>Hh.map(z=>{const p=meet(...v,...z);if(!p||p[0]<-.03*w||p[0]>1.03*w||p[1]<-.03*h||p[1]>1.03*h)return null;p.id=id++;return p}));
+  for(let a=0;a<V.length;a++)for(let b=a+1;b<V.length;b++)for(let c=0;c<Hh.length;c++){
+   if(!X[a][c]||!X[b][c])continue;
+   for(let e=c+1;e<Hh.length;e++)if(X[a][e]&&X[b][e])push([X[a][c],X[b][c],X[b][e],X[a][e]]);
+  }
+ }
+ if(!cand.length)return null;
+ cand.sort((a,b)=>b.v-a.v);
+ /* 5. Подгоняем углы точно по границе */
+ const fit=q=>{let s=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(10,L/5|0);let u=0;for(let k=0;k<n;k++){const t=(k+.5)/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;u+=x<2||y<2||x>w-3||y>h-3?6:Math.min(22,at(G,x,y))}s+=u/n}return s};
+ let best=null;
+ for(const c of cand.slice(0,6)){
+  let q=c.q.map(p=>[Math.min(w-1,Math.max(0,p[0])),Math.min(h-1,Math.max(0,p[1]))]),f=fit(q);
+  for(const s of[3,2,1,.5])for(let it=0;it<8;it++){
+   let mv=false;
+   for(let i=0;i<4;i++)for(const[dx,dy]of[[s,0],[-s,0],[0,s],[0,-s],[s,s],[-s,-s],[s,-s],[-s,s]]){
+    const p=q[i],n=[Math.min(w-1,Math.max(0,p[0]+dx)),Math.min(h-1,Math.max(0,p[1]+dy))];q[i]=n;const v=fit(q);if(v>f+1e-4){f=v;mv=true}else q[i]=p}
+   if(!mv)break;
+  }
+  const r=rate(q);if(r&&(!best||r.v>best.v))best=r;
+ }
+ if(!best)return null;
+ const weak=best.S.filter(s=>s.brd<.6&&(s.s<.3||s.hit<.45)).length;
+ if(best.av<.5||weak||best.A<.12)return null;
+ /* Чуть внутрь, чтобы по краям не оставалось полоски стола */
+ const cx=best.q.reduce((a,p)=>a+p[0],0)/4,cy=best.q.reduce((a,p)=>a+p[1],0)/4;
+ return best.q.map(p=>{const bx=p[0]<2||p[0]>w-3,by=p[1]<2||p[1]>h-3;return[bx?(p[0]<2?0:1):(p[0]+(cx-p[0])*.008+.5)/w,by?(p[1]<2?0:1):(p[1]+(cy-p[1])*.008+.5)/h]});
+}
+function detectQuad(src){
+ try{
+  let c=src,w=src.width,h=src.height;const k=360/Math.max(w,h),W=Math.max(8,Math.round(w*Math.min(1,k))),H=Math.max(8,Math.round(h*Math.min(1,k)));
+  /* Уменьшаем по шагам, чтобы клетка и буквы не превращались в рябь */
+  while(w>W||h>H){w=Math.max(W,w>>1);h=Math.max(H,h>>1);const n=cv(w,h),x=n.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);c=n}
+  return findSheet(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height);
+ }catch(e){return null}
+}
 async function importFile(file){
  let src;
  try{src=await decode(file)}catch(e){
@@ -598,18 +807,18 @@ async function importFile(file){
  }
  const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,k=Math.min(1,2400/Math.max(W,H));
  const c=cv(Math.round(W*k),Math.round(H*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src.close?.();
- const b=await toBlob(c,'image/jpeg',.92);c.width=c.height=0;return b;
+ const quad=detectQuad(c),blob=await toBlob(c,'image/jpeg',.9);c.width=c.height=0;return{blob,quad};
 }
 const FULL=[[0,0],[1,0],[1,1],[0,1]];
 const isFull=q=>!q||q.every((p,i)=>Math.abs(p[0]-FULL[i][0])<.004&&Math.abs(p[1]-FULL[i][1])<.004);
-async function renderPage(p,max,filter,noQuad){
+async function renderPage(p,max,raw){
  const src=await decode(p.blob);
  const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,k=Math.min(1,max/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),sw=p.rot%180!==0;
  const c=cv(sw?h:w,sw?w:h),x=c.getContext('2d',{willReadFrequently:true});
  x.imageSmoothingQuality='high';x.translate(c.width/2,c.height/2);x.rotate(p.rot*Math.PI/180);x.drawImage(src,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);src.close?.();
  let out=c;
- if(!noQuad&&!isFull(p.quad))out=warp(c,p.quad);
- if(filter&&filter!=='orig')applyFilter(out,filter);
+ if(!raw&&!isFull(p.quad))out=warp(c,p.quad);
+ if(!raw&&(p.scan||!p.color))applyFilter(out,p.scan,p.color);
  return out;
 }
 function homography(s,d){
@@ -642,36 +851,35 @@ function warp(src,q){
  }
  oc.putImageData(od,0,0);src.width=src.height=0;return out;
 }
-function applyFilter(c,f){
+/* scan — белый фон и чёткий текст, color — оставить цвета */
+function applyFilter(c,scan,color){
  const x=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height,id=x.getImageData(0,0,w,h),d=id.data;
- if(f==='enh'){
-  const hs=new Uint32Array(256);for(let i=0;i<d.length;i+=4)hs[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
-  const N=w*h;let a=0,lo=0,hi=255;for(let v=0;v<256;v++){a+=hs[v];if(a<N*.01)lo=v;if(a>=N*.985){hi=v;break}}
-  if(hi-lo<40)return;
-  const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=255*Math.pow(clamp((v-lo)/(hi-lo)),.92);
-  for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
- }else{
-  const g=new Float32Array(w*h);for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
-  const B=Math.max(16,Math.round(Math.max(w,h)/40)),gw=Math.ceil(w/B),gh=Math.ceil(h/B);
-  let bg=new Float32Array(gw*gh);
+ if(!color)for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+ if(scan){
+  /* Оцениваем цвет бумаги по квадратам и делим на него: тени и желтизна уходят */
+  const nc=color?3:1,B=Math.max(16,Math.round(Math.max(w,h)/40)),gw=Math.ceil(w/B),gh=Math.ceil(h/B),bg=[];
+  for(let k=0;k<nc;k++)bg.push(new Float32Array(gw*gh));
   for(let by=0;by<gh;by++)for(let bx=0;bx<gw;bx++){
-   const x0=bx*B,y0=by*B,x1=Math.min(w,x0+B),y1=Math.min(h,y0+B);let s=0,n=0;
-   for(let y=y0;y<y1;y+=2)for(let xx=x0;xx<x1;xx+=2){s+=g[y*w+xx];n++}
-   const m=s/n;let s2=0,n2=0;
-   for(let y=y0;y<y1;y+=2)for(let xx=x0;xx<x1;xx+=2){const v=g[y*w+xx];if(v>=m){s2+=v;n2++}}
-   bg[by*gw+bx]=n2?s2/n2:m;
+   const x0=bx*B,y0=by*B,x1=Math.min(w,x0+B),y1=Math.min(h,y0+B),L=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;let s=0,n=0;
+   for(let y=y0;y<y1;y+=2)for(let q=x0;q<x1;q+=2){s+=L((y*w+q)*4);n++}
+   const m=s/n-.01,t=[0,0,0];n=0;
+   for(let y=y0;y<y1;y+=2)for(let q=x0;q<x1;q+=2){const i=(y*w+q)*4;if(L(i)>=m){for(let k=0;k<nc;k++)t[k]+=d[i+k];n++}}
+   for(let k=0;k<nc;k++)bg[k][by*gw+bx]=t[k]/(n||1);
   }
-  const nb=(a,fn)=>{const o=new Float32Array(a.length);for(let y=0;y<gh;y++)for(let xx=0;xx<gw;xx++){let acc=fn==='max'?0:0,cnt=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=xx+dx,Y=y+dy;if(X<0||Y<0||X>=gw||Y>=gh)continue;const v=a[Y*gw+X];if(fn==='max'){if(v>acc)acc=v}else{acc+=v;cnt++}}o[y*gw+xx]=fn==='max'?acc:acc/cnt}return o};
-  bg=nb(nb(bg,'max'),'avg');
-  for(let y=0;y<h;y++){
-   const fy=clamp((y+.5)/B-.5,0,gh-1),y0=fy|0,y1=Math.min(gh-1,y0+1),ay=fy-y0;
-   for(let xx=0;xx<w;xx++){
-    const fx=clamp((xx+.5)/B-.5,0,gw-1),x0=fx|0,x1=Math.min(gw-1,x0+1),ax=fx-x0;
-    const t=bg[y0*gw+x0]+(bg[y0*gw+x1]-bg[y0*gw+x0])*ax,bt=bg[y1*gw+x0]+(bg[y1*gw+x1]-bg[y1*gw+x0])*ax,b=t+(bt-t)*ay;
-    let v=g[y*w+xx]/(b<1?1:b)*255;v=(v-100)*255/128;v=v<0?0:v>255?255:v;
-    const i=(y*w+xx)*4;d[i]=d[i+1]=d[i+2]=v;
+  const nb=(a,max)=>{const o=new Float32Array(a.length);for(let y=0;y<gh;y++)for(let q=0;q<gw;q++){let acc=0,n=0;for(let X=Math.max(0,q-1);X<=Math.min(gw-1,q+1);X++)for(let Y=Math.max(0,y-1);Y<=Math.min(gh-1,y+1);Y++){const v=a[Y*gw+X];if(max){if(v>acc)acc=v}else acc+=v;n++}o[y*gw+q]=max?acc:acc/n}return o};
+  const lo=color?70:100,k1=255*255/(228-lo),k0=lo*255/(228-lo);
+  for(let k=0;k<nc;k++){
+   let a=nb(bg[k],true);if(color)a=nb(a,true);a=nb(a,false);
+   for(let y=0;y<h;y++){
+    const fy=clamp((y+.5)/B-.5,0,gh-1),y0=(fy|0)*gw,y1=Math.min(gh-1,(fy|0)+1)*gw,ay=fy-(fy|0);
+    for(let q=0,i=y*w*4+k;q<w;q++,i+=4){
+     const fx=clamp((q+.5)/B-.5,0,gw-1),x0=fx|0,x1=x0<gw-1?x0+1:x0,ax=fx-x0;
+     const t=a[y0+x0]+(a[y0+x1]-a[y0+x0])*ax,u=a[y1+x0]+(a[y1+x1]-a[y1+x0])*ax,b=t+(u-t)*ay;
+     d[i]=d[i]/(b<1?1:b)*k1-k0;
+    }
    }
   }
+  if(!color)for(let i=0;i<d.length;i+=4)d[i+1]=d[i+2]=d[i];
  }
  x.putImageData(id,0,0);
 }
@@ -702,29 +910,138 @@ function makePDF(imgs,title){
  return new Blob(parts,{type:'application/pdf'});
 }
 
+/* Достаём страницы обратно из своего PDF (для файлов без исходных фото) */
+async function pdfPages(blob){
+ const t=new TextDecoder('latin1').decode(await blob.arrayBuffer()),re=/\/Subtype\/Image\/Width (\d+)\/Height (\d+)[^>]*\/Length (\d+)>>\nstream\n/g,out=[];
+ for(let m;(m=re.exec(t));){const a=re.lastIndex,n=+m[3];out.push({blob:blob.slice(a,a+n,'image/jpeg'),w:+m[1],h:+m[2]});re.lastIndex=a+n}
+ return out;
+}
+
+/* ===== Резервная копия: обычный zip ===== */
+const CRC=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function makeZip(items,onStep){
+ const enc=new TextEncoder(),parts=[],cen=[];let pos=0,cs=0;
+ const d=new Date(),tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dt=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+ const rec=(len,f)=>{const b=new Uint8Array(len);f(new DataView(b.buffer));return b};
+ for(const[i,{name,blob}]of items.entries()){
+  onStep?.(i);
+  const nm=enc.encode(name),crc=crc32(new Uint8Array(await blob.arrayBuffer())),sz=blob.size;
+  const common=(v,o)=>{v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+6,tm,true);v.setUint16(o+8,dt,true);v.setUint32(o+10,crc,true);v.setUint32(o+14,sz,true);v.setUint32(o+18,sz,true);v.setUint16(o+22,nm.length,true)};
+  parts.push(rec(30,v=>{v.setUint32(0,0x04034b50,true);common(v,4)}),nm,blob);
+  const at=pos;cen.push(rec(46,v=>{v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);common(v,6);v.setUint32(42,at,true)}),nm);
+  pos+=30+nm.length+sz;cs+=46+nm.length;
+ }
+ const n=items.length;
+ return new Blob([...parts,...cen,rec(22,v=>{v.setUint32(0,0x06054b50,true);v.setUint16(8,n,true);v.setUint16(10,n,true);v.setUint32(12,cs,true);v.setUint32(16,pos,true)})],{type:'application/zip'});
+}
+async function readZip(file){
+ const view=async(a,b)=>new DataView(await file.slice(a,b).arrayBuffer());
+ const base=Math.max(0,file.size-65557),t=await view(base,file.size);let e=t.byteLength-22;
+ while(e>=0&&t.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw new Error('zip');
+ const n=t.getUint16(e+10,true),off=t.getUint32(e+16,true),c=await view(off,off+t.getUint32(e+12,true)),out=new Map();
+ for(let i=0,p=0;i<n;i++){
+  const m=c.getUint16(p+10,true),z=c.getUint32(p+20,true),nl=c.getUint16(p+28,true),xl=c.getUint16(p+30,true),cl=c.getUint16(p+32,true),lo=c.getUint32(p+42,true);
+  const name=new TextDecoder().decode(new Uint8Array(c.buffer,p+46,nl));p+=46+nl+xl+cl;
+  out.set(name,async type=>{const l=await view(lo,lo+30),a=lo+30+l.getUint16(26,true)+l.getUint16(28,true),b=file.slice(a,a+z,type);
+   return m===0?b:new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw')),{headers:{'Content-Type':type}}).blob()});
+ }
+ return out;
+}
+const dirName=t=>String(t).replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').replace(/^[ .]+|[ .]+$/g,'')||'Без названия';
+async function backup(){
+ if(!S.files.length)return toast('Пока нечего копировать');
+ let zip,lost=0;const at=Date.now();
+ try{
+  busy('Собираю копию…');
+  const items=[],files=[],used=new Set();
+  for(const f of S.files){
+   const r=await getBlob(f.id);if(!r?.pdf){lost++;continue}
+   const dir=`${dirName(subj(f.sid)?.name||'Без предмета')}/${dirName(f.type)}/${dirName(f.name)}`;let path=dir+'.pdf';
+   for(let k=2;used.has(path.toLowerCase());k++)path=`${dir} (${k}).pdf`;
+   used.add(path.toLowerCase());items.push({name:path,blob:r.pdf});
+   const{srcSize,...meta}=f;files.push({...meta,path,thumbs:r.thumbs||[]});
+  }
+  const{surname,group,tpl}=S.settings;
+  items.push({name:'listok.json',blob:new Blob([JSON.stringify({app:'listok',v:1,date:at,settings:{surname,group,tpl},subjects:S.subjects,files})],{type:'application/json'})});
+  zip=await makeZip(items,i=>busy(`Собираю копию… ${Math.min(i+1,files.length)} из ${files.length}`));
+ }catch(e){unbusy();return toast('Не получилось собрать копию')}
+ unbusy();
+ if(!await saveOut(zip,`Листок_копия_${new Date(at).toLocaleDateString('sv')}.zip`))return;
+ S.lastBackup=at;S.nudgeAt=0;save();render();toast(lost?`Копия готова, но ${lost} ${plural(lost,'файл не нашёлся','файла не нашлись','файлов не нашлись')}`:'Копия сохранена');
+}
+async function restore(file){
+ let add=0,had=0,bad=0,z,m;
+ busy('Читаю копию…');
+ try{z=await readZip(file);m=JSON.parse(await(await z.get('listok.json')('application/json')).text());if(m.app!=='listok'||!Array.isArray(m.files)||!Array.isArray(m.subjects))throw 0}
+ catch(e){unbusy();return toast('Это не копия «Листка»')}
+ if(S.seedNote&&!S.files.length)S.subjects=[];
+ const map={};
+ for(const o of m.subjects){
+  const types=(Array.isArray(o.types)?o.types:DEF_TYPES).map(String);
+  let s=subj(o.id)||S.subjects.find(x=>x.name.trim().toLowerCase()===String(o.name).trim().toLowerCase());
+  if(!s){s={id:String(o.id),name:String(o.name),color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:COLORS[0],types:[...types]};S.subjects.push(s)}
+  else for(const t of types)if(!s.types.includes(t))s.types.push(t);
+  map[o.id]=s.id;
+ }
+ for(const[i,{path,thumbs,...f}]of m.files.entries()){
+  busy(`Восстанавливаю… ${i+1} из ${m.files.length}`);
+  if(fileById(f.id)){had++;continue}
+  const s=subj(map[f.sid]),get=z.get(path);if(!s||!get){bad++;continue}
+  try{
+   const pdf=await get('application/pdf');
+   await putBlob(f.id,{pdf,thumbs:(thumbs||[]).filter(t=>/^data:image\//.test(t))});
+   if(!s.types.includes(f.type))s.types.push(String(f.type));
+   S.files.push({...f,sid:s.id,size:pdf.size,pages:+f.pages||1,created:+f.created||Date.now()});add++;
+  }catch(e){bad++}
+ }
+ for(const k of['surname','group'])if(!S.settings[k]&&m.settings?.[k])S.settings[k]=String(m.settings[k]);
+ S.seedNote=false;save();unbusy();go({view:'home'},false);updStorage();
+ toast(!persistOK?'Не хватило места: часть файлов пропадёт после закрытия':[add?`Восстановлено: ${add}`:'Новых файлов нет',had?`уже были: ${had}`:'',bad?`не прочиталось: ${bad}`:''].filter(Boolean).join(', '));
+}
+
 /* ===== Создание PDF: шаги ===== */
 let C=null;
 function openCreate(sid,ti){
  const s=subj(sid)||subj(S.lastSid)||S.subjects[0];
  const type=s?(ti!=null&&s.types[ti]!=null?s.types[ti]:(s.id===S.lastSid&&s.types.includes(S.lastType)?S.lastType:s.types[0])):'';
- C={step:'pages',pages:[],filter:S.settings.filter||'bw',sid:s?.id||'',type,title:'',deadline:'',name:'',nameEdited:false};
+ C={step:'pages',pages:[],scan:S.settings.scan,color:S.settings.color,sid:s?.id||'',type,title:'',deadline:'',name:'',nameEdited:false};
  $('#ov').classList.add('on');document.body.style.overflow='hidden';renderSheet();
+}
+async function isGray(blob){
+ const b=await decode(blob),c=cv(60,80),x=c.getContext('2d');x.drawImage(b,0,0,60,80);b.close?.();
+ const d=x.getImageData(0,0,60,80).data;let n=0;for(let i=0;i<d.length;i+=4)if(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>10)n++;return n<5;
+}
+async function editPages(f){
+ const rec=await getBlob(f.id);if(!rec?.pdf)return toast('PDF не найден на этом устройстве');
+ busy('Открываю страницы…');
+ let pages=[];
+ try{pages=rec.src?.length?rec.src.map(x=>({...x})):(await pdfPages(rec.pdf)).map(x=>({...x,rot:0,quad:null,scan:false,color:true,done:true}));for(const x of pages)if(x.done&&x.gray===undefined){x.gray=await isGray(x.blob);x.color=!x.gray}}catch(e){}
+ unbusy();if(!pages.length)return toast('Не получилось открыть страницы');
+ C={step:'pages',edit:f.id,dirty:false,scan:S.settings.scan,color:S.settings.color,pages:pages.map(x=>({...x,id:uid(),prev:null,ver:0})),sid:f.sid,type:f.type};
+ $('#ov').classList.add('on');document.body.style.overflow='hidden';renderSheet();reprev(C.pages);
 }
 function closeCreate(){C=null;$('#ov').classList.remove('on');$('#sheet').innerHTML='';document.body.style.overflow=''}
 const fileInputs=()=>`<button class="btn pri" data-act="pick" data-k="cam">${ic('cam')}Снять</button><button class="btn gh" data-act="pick" data-k="gal">${ic('img')}Из галереи</button>`;
 function pageCard(p,i,n){
- return `<div class="pg"><div class="im">${p.prev?`<img src="${p.prev}" alt="Страница ${i+1}">`:'<span class="spin"></span>'}<span class="n">${i+1}</span></div><div class="tl"><button data-act="pL" data-i="${i}" aria-label="Сдвинуть назад" ${i===0?'disabled':''}>${ic('back')}</button><button data-act="pRot" data-i="${i}" aria-label="Повернуть" ${p.blob?'':'disabled'}>${ic('rot')}</button><button data-act="pCrop" data-i="${i}" aria-label="Обрезать" ${p.blob?'':'disabled'}>${ic('crop')}</button><button data-act="pDel" data-i="${i}" aria-label="Удалить страницу">${ic('trash')}</button><button data-act="pR" data-i="${i}" aria-label="Сдвинуть вперёд" ${i===n-1?'disabled':''}>${ic('right')}</button></div></div>`;
+ return `<div class="pg"><div class="im" ${p.blob?`data-act="pCrop" data-i="${i}" role="button" tabindex="0" aria-label="Поправить края, страница ${i+1}"`:''}>${p.prev?`<img src="${p.prev}" alt="Страница ${i+1}">`:'<span class="spin"></span>'}<span class="n">${i+1}</span>${p.blob&&p.prev?`<button class="cb ${p.color?'col':''}" data-act="pCol" data-i="${i}" aria-label="Страница ${i+1}: ${p.color?'цветная, сделать чёрно-белой':'чёрно-белая, сделать цветной'}"><span>${p.color?'Цвет':'Ч/Б'}</span></button>`:''}${p.miss?'<span class="nf">Края не найдены — нажми и поправь</span>':''}</div><div class="tl"><button data-act="pL" data-i="${i}" aria-label="Сдвинуть назад" ${i===0?'disabled':''}>${ic('back')}</button><button data-act="pRot" data-i="${i}" aria-label="Повернуть" ${p.blob?'':'disabled'}>${ic('rot')}</button><button data-act="pCrop" data-i="${i}" aria-label="Обрезать" ${p.blob?'':'disabled'}>${ic('crop')}</button><button data-act="pDel" data-i="${i}" aria-label="Удалить страницу">${ic('trash')}</button><button data-act="pR" data-i="${i}" aria-label="Сдвинуть вперёд" ${i===n-1?'disabled':''}>${ic('right')}</button></div></div>`;
 }
+/* Общий переключатель горит, только если так настроены все страницы */
+const allAre=(k,v)=>C.pages.every(p=>!!p[k]===v);
+const colorText=()=>allAre('color',true)?'цветные':allAre('color',false)?'чёрно-белые':`цветных: ${C.pages.filter(p=>p.color).length}, чёрно-белых: ${C.pages.filter(p=>!p.color).length}`;
 function renderSheet(){
  if(!C)return;
  const sh=$('#sheet'),old=sh.querySelector('.sbd')?.scrollTop||0,n=C.pages.length;
  let body,foot;
  if(C.step==='pages'){
   body=!n?`<div class="pick" id="drop"><div class="big">${ic('img')}</div><h3>Добавь фото работы</h3><p class="mut">Можно сразу несколько страниц — JPG, PNG или HEIC с айфона.</p><div class="pbtns">${fileInputs()}</div></div>`
-  :`<div class="seg" role="group" aria-label="Обработка">${Object.entries(FN).map(([k,t])=>`<button class="${C.filter===k?'on':''}" data-act="cFilter" data-f="${k}">${t}</button>`).join('')}</div>
-   <p class="fhint">${C.filter==='bw'?'«Скан» делает фон белым, а текст чётким — как после сканера.':C.filter==='enh'?'«Улучшить» добавляет яркости и контраста, цвета остаются.':'Фото без обработки.'} Чтобы выровнять лист, нажми на значок обрезки.</p>
+  :`<div class="segs"><div class="seg" role="group" aria-label="Цвет страниц">${[[false,'Чёрно-белое'],[true,'Цветное']].map(([v,t])=>`<button class="${allAre('color',v)?'on':''}" aria-pressed="${allAre('color',v)}" data-act="cSet" data-k="color" data-v="${v?1:''}">${t}</button>`).join('')}</div>
+   <div class="seg" role="group" aria-label="Обработка">${[[true,'Как скан'],[false,'Как на фото']].map(([v,t])=>`<button class="${allAre('scan',v)?'on':''}" aria-pressed="${allAre('scan',v)}" data-act="cSet" data-k="scan" data-v="${v?1:''}">${t}</button>`).join('')}</div></div>
+   <p class="fhint">Лист обрезается сам. Если края легли неровно, нажми на страницу. Цвет одной страницы меняется кнопкой в её углу.${C.pages.some(p=>p.gray)?' У страниц из старого PDF исходных фото нет: чёрно-белые уже не станут цветными.':''}</p>
    <div class="pages" id="drop">${C.pages.map((p,i)=>pageCard(p,i,n)).join('')}<div class="pg addp"><p>Ещё страница</p>${fileInputs()}</div></div>`;
-  foot=`<button class="btn pri" data-act="cNext" ${n&&C.pages.every(p=>p.blob)?'':'disabled'}>Далее ${ic('right')}</button>`;
+  const rdy=n&&C.pages.every(p=>p.blob)?'':'disabled';
+  foot=C.edit?`<button class="btn pri" data-act="cCreate" ${rdy&&'disabled'||(C.dirty?'':'disabled')}>${ic('check')}Сохранить PDF</button>`:`<button class="btn pri" data-act="cNext" ${rdy}>Далее ${ic('right')}</button>`;
  }else{
   const s=subj(C.sid);if(!C.nameEdited)C.name=makeName({subject:s?.name,type:C.type,title:C.title});
   const noMe=!S.settings.surname&&/\{Фамилия\}/.test(S.settings.tpl);
@@ -734,50 +1051,63 @@ function renderSheet(){
   <div class="two"><div class="fld"><label for="cW">Работа</label><input id="cW" class="inp" value="${esc(C.title)}" placeholder="ЛР 3, ПЗ 5…" maxlength="60"></div>
   <div class="fld"><label for="cD">Дедлайн, если есть</label><input id="cD" type="date" class="inp" value="${esc(C.deadline)}"></div></div>
   <div class="fld"><label for="cN">Название файла</label><div class="nm"><input id="cN" class="inp" value="${esc(C.name)}" spellcheck="false"><span>.pdf</span></div><small>Собирается по шаблону из настроек, можно поправить вручную.</small></div>
-  <div class="sum glass">${ic('img')}${n} ${plural(n,'страница','страницы','страниц')} · обработка «${FN[C.filter]}»</div>`;
+  <div class="sum glass">${ic('img')}${n} ${plural(n,'страница','страницы','страниц')} · ${colorText()}</div>`;
   foot=`<button class="btn gh" data-act="cBack">${ic('back')}Назад</button><button class="btn pri" data-act="cCreate" ${s?'':'disabled'}>${ic('check')}Создать PDF</button>`;
  }
- sh.innerHTML=`<div class="shd"><button class="icb" data-act="cClose" aria-label="Закрыть">${ic('x')}</button><h3>${C.step==='pages'?'Новый PDF':'Куда положить'}</h3><small>${C.step==='pages'?'Шаг 1 из 2':'Шаг 2 из 2'}</small></div><div class="sbd">${body}</div><div class="sft">${foot}</div>`;
+ sh.innerHTML=`<div class="shd"><button class="icb" data-act="cClose" aria-label="Закрыть">${ic('x')}</button><h3>${C.edit?'Страницы PDF':C.step==='pages'?'Новый PDF':'Куда положить'}</h3><small>${C.edit?`${n} ${plural(n,'страница','страницы','страниц')}`:C.step==='pages'?'Шаг 1 из 2':'Шаг 2 из 2'}</small></div><div class="sbd">${body}</div><div class="sft">${foot}</div>`;
  sh.querySelector('.sbd').scrollTop=old;
 }
 async function addFiles(list){
  if(!C)return;
- const fresh=[...list].filter(f=>/^image\//.test(f.type)||/\.(hei[cf]|jpe?g|png|webp)$/i.test(f.name||'')).map(file=>({id:uid(),file,blob:null,rot:0,quad:null,prev:null,ver:0}));
+ const fresh=[...list].filter(f=>/^image\//.test(f.type)||/\.(hei[cf]|jpe?g|png|webp)$/i.test(f.name||'')).map(file=>({id:uid(),file,blob:null,rot:0,quad:null,scan:C.scan,color:C.color,prev:null,ver:0}));
  if(!fresh.length)return toast('Нужны фотографии');
- C.pages.push(...fresh);renderSheet();
+ const my=C;C.dirty=true;C.pages.push(...fresh);renderSheet();
  for(const p of fresh){
-  try{p.blob=await importFile(p.file);p.file=null;await preview(p)}
-  catch(e){if(C){C.pages=C.pages.filter(x=>x!==p);toast(`Не удалось открыть «${p.file?.name||'фото'}»`)}}
+  if(C!==my)return;
+  if(!C.pages.includes(p))continue;
+  try{const r=await importFile(p.file);p.blob=r.blob;p.quad=r.quad;p.miss=!r.quad;p.file=null;await preview(p)}
+  catch(e){if(C===my){C.pages=C.pages.filter(x=>x!==p);toast(`Не удалось открыть «${p.file?.name||'фото'}»`)}}
   renderSheet();
  }
 }
 async function preview(p){
  const v=++p.ver;
- const c=await renderPage(p,560,C.filter);
+ const c=await renderPage(p,560);
  if(v!==p.ver||!C)return;
  p.prev=c.toDataURL('image/jpeg',.8);c.width=c.height=0;
 }
-async function reprev(ps){for(const p of ps){if(!C)return;if(!p.blob)continue;await preview(p);renderSheet()}}
+async function reprev(ps){const my=C,t=C.rv=(C.rv||0)+1;for(const p of [...ps]){if(C!==my||C.rv!==t)return;if(!p.blob)continue;await preview(p);renderSheet()}}
 function rotQuad(q){if(!q)return null;const r=([x,y])=>[1-y,x];return[r(q[3]),r(q[0]),r(q[1]),r(q[2])]}
+const untouched=p=>p.done&&!p.rot&&isFull(p.quad)&&!p.scan&&(p.color||p.gray);
 async function createPDF(){
- const s=subj(C.sid);if(!s)return toast('Выбери предмет');
- const name=cleanName(C.name)||makeName({subject:s.name,type:C.type,title:C.title});
+ const old=C.edit?fileById(C.edit):null,s=subj(old?old.sid:C.sid);if(!s)return toast('Выбери предмет');
+ const name=old?old.name:cleanName(C.name)||makeName({subject:s.name,type:C.type,title:C.title});
  const imgs=[],thumbs=[],n=C.pages.length;
  try{
   for(let i=0;i<n;i++){
    busy(`Собираю PDF… ${i+1} из ${n}`);
-   const c=await renderPage(C.pages[i],2200,C.filter);
-   const b=await toBlob(c,'image/jpeg',C.filter==='bw'?.8:.86);
-   imgs.push({w:c.width,h:c.height,bytes:new Uint8Array(await b.arrayBuffer())});
+   const p=C.pages[i],c=await renderPage(p,2200);
+   /* Нетронутую страницу из готового PDF кладём как есть, без повторного сжатия */
+   const same=untouched(p),b=same?p.blob:await toBlob(c,'image/jpeg',p.scan&&!p.color?.8:.86);
+   imgs.push({w:same?p.w:c.width,h:same?p.h:c.height,bytes:new Uint8Array(await b.arrayBuffer())});
    const tw=Math.min(320,c.width),t=cv(tw,Math.round(c.height*tw/c.width));t.getContext('2d').drawImage(c,0,0,t.width,t.height);
    thumbs.push(t.toDataURL('image/jpeg',.72));t.width=c.width=0;
   }
-  const pdf=makePDF(imgs,name);
-  const f={id:uid(),sid:s.id,type:C.type,title:C.title.trim(),name,created:Date.now(),deadline:C.deadline||'',status:'ready',pages:n,size:pdf.size,thumb:thumbs[0]};
-  await putBlob(f.id,{pdf,thumbs});
-  S.files.push(f);S.lastSid=s.id;S.lastType=C.type;S.settings.filter=C.filter;save();
+  const pdf=makePDF(imgs,name),now=Date.now();
+  /* Исходные фото храним рядом, чтобы потом можно было вернуть цвет или поправить края */
+  const src=C.pages.map(({blob,rot,quad,scan,color,done,gray,w,h})=>({blob,rot,quad,scan,color,done,gray,w,h}));
+  const f=old||{id:uid(),sid:s.id,type:C.type,title:C.title.trim(),name,created:now,deadline:C.deadline||'',status:'ready'};
+  const again=old&&old.status==='done';
+  Object.assign(f,{pages:n,size:pdf.size,srcSize:src.reduce((a,x)=>a+x.blob.size,0),thumb:thumbs[0]});
+  if(old){f.updated=now;f.status='ready'}
+  const ok=await putBlob(f.id,{pdf,thumbs,src});
+  if(!old){S.files.push(f);S.lastSid=s.id;S.lastType=C.type;S.settings.scan=C.scan;S.settings.color=C.color}
+  save();
   try{navigator.storage?.persist?.()}catch(e){}
-  unbusy();closeCreate();hist=[{view:'home'},{view:'subject',sid:s.id}];nav={view:'file',fid:f.id};render(true);updStorage();toast('PDF готов');
+  unbusy();closeCreate();
+  if(!old){hist=[{view:'home'},{view:'subject',sid:s.id}];nav={view:'file',fid:f.id}}
+  render(!old);updStorage();
+  toast(!ok?'PDF готов, но браузер его не сохранил — скачай сейчас':again?'PDF обновлён. Статус снова «Готово» — сдай новую версию':old?'PDF обновлён':'PDF готов');
  }catch(e){unbusy();toast('Не получилось собрать PDF, попробуй ещё раз')}
 }
 
@@ -786,13 +1116,13 @@ let CR=null;
 async function openCrop(i){
  const p=C.pages[i];if(!p?.blob)return;
  busy('Открываю…');
- const c=await renderPage(p,1400,null,true);unbusy();
- CR={i,q:(p.quad||FULL).map(a=>[...a]),c,drag:-1};
+ const c=await renderPage(p,1400,true);unbusy();
+ CR={p,q:(p.quad||FULL).map(a=>[...a]),c,drag:-1};
  const el=$('#crop');
- el.innerHTML=`<div class="shd"><button class="icb" data-act="crCancel" aria-label="Отмена">${ic('x')}</button><h3>Обрезка · стр. ${i+1}</h3><button class="btn gh" style="height:44px;padding:0 14px;font-size:14px" data-act="crReset">Весь кадр</button></div>
+ el.innerHTML=`<div class="shd"><button class="icb" data-act="crCancel" aria-label="Отмена">${ic('x')}</button><h3>Обрезка · стр. ${i+1}</h3></div>
  <div class="cstage" id="cstage"><div class="cwrap" id="cwrap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="cmask" fill="rgba(5,4,10,.6)" fill-rule="evenodd"/><polygon id="cpoly" fill="none" stroke="#a396ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${[0,1,2,3].map(k=>`<div class="hd" data-h="${k}" role="slider" aria-label="Угол ${k+1}" tabindex="0"></div>`).join('')}</div></div>
  <p class="chint">Перетащи кружки к углам листа — страница выровняется.</p>
- <div class="sft"><button class="btn pri" data-act="crDone">${ic('check')}Готово</button></div>`;
+ <div class="sft crf"><button class="btn gh" data-act="crReset">Весь кадр</button><button class="btn gh" data-act="crAuto">Найти лист</button><button class="btn pri" data-act="crDone">${ic('check')}Готово</button></div>`;
  $('#cwrap').prepend(c);
  el.classList.add('on');fitCrop();drawCrop();
  const w=$('#cwrap');
@@ -838,19 +1168,26 @@ document.addEventListener('click',async e=>{
   case'tplReset':S.settings.tpl=DEF_SET.tpl;save();render();break;
   case'wipe':{const r=await dialog({title:'Удалить все данные?',text:'Все PDF, предметы и настройки сотрутся с этого устройства. Вернуть их не получится.',buttons:[{label:'Отмена',v:'cancel'},{label:'Удалить всё',v:'ok',cls:'dan'}]});
    if(r.v!=='ok')break;for(const x of S.files)await delBlob(x.id);S={subjects:[],files:[],settings:{...DEF_SET},seedNote:false};seed();save();go({view:'home'},false);updStorage();toast('Данные удалены');break}
-  case'cClose':{if(C&&C.pages.length){const r=await dialog({title:'Закрыть без сохранения?',text:'Добавленные страницы пропадут.',buttons:[{label:'Остаться',v:'cancel'},{label:'Закрыть',v:'ok',cls:'dan'}]});if(r.v!=='ok')break}closeCreate();break}
-  case'cFilter':if(C&&C.filter!==el.dataset.f){C.filter=el.dataset.f;renderSheet();reprev([...C.pages])}break;
-  case'pL':case'pR':{const j=a==='pL'?i-1:i+1;if(C&&C.pages[j]){[C.pages[i],C.pages[j]]=[C.pages[j],C.pages[i]];renderSheet()}break}
-  case'pRot':{const p=C?.pages[i];if(p){p.rot=(p.rot+90)%360;p.quad=rotQuad(p.quad);p.prev=null;renderSheet();await preview(p);renderSheet()}break}
+  case'cClose':{if(C&&(C.edit?C.dirty:C.pages.length)){const r=await dialog({title:'Закрыть без сохранения?',text:C.edit?'PDF останется таким, каким был.':'Добавленные страницы пропадут.',buttons:[{label:'Остаться',v:'cancel'},{label:'Закрыть',v:'ok',cls:'dan'}]});if(r.v!=='ok')break}closeCreate();break}
+  case'cSet':if(C){const k=el.dataset.k,v=!!el.dataset.v;C[k]=v;const ch=C.pages.filter(p=>!!p[k]!==v);ch.forEach(p=>{p[k]=v;if(p.blob)p.prev=null});if(ch.length)C.dirty=true;renderSheet();reprev(C.pages.filter(p=>!p.prev))}break;
+  case'pCol':{const p=C?.pages[i];if(p){p.color=!p.color;p.prev=null;C.dirty=true;renderSheet();await preview(p);renderSheet()}break}
+  case'editPages':if(f)editPages(f);break;
+  case'share':if(f){const r=await getBlob(f.id);if(r?.pdf&&await shareNative(r.pdf,f.name+'.pdf')===null)toast('Не получилось открыть меню «Поделиться»')}break;
+  case'backup':backup();break;
+  case'restore':{const z=$('#fiZip');z.value='';z.click();break}
+  case'nudgeLater':S.nudgeAt=notBacked()+5;save();render();break;
+  case'pL':case'pR':{const j=a==='pL'?i-1:i+1;if(C&&C.pages[j]){[C.pages[i],C.pages[j]]=[C.pages[j],C.pages[i]];C.dirty=true;renderSheet()}break}
+  case'pRot':{const p=C?.pages[i];if(p){p.rot=(p.rot+90)%360;p.quad=rotQuad(p.quad);p.prev=null;C.dirty=true;renderSheet();await preview(p);renderSheet()}break}
   case'pick':{const inp=$(el.dataset.k==='cam'?'#fiCam':'#fiGal');try{inp.value='';inp.click()}catch(err){toast('Не получилось открыть выбор фото')}break}
   case'pCrop':openCrop(i);break;
-  case'pDel':if(C){C.pages.splice(i,1);renderSheet()}break;
+  case'pDel':if(C){C.pages.splice(i,1);C.dirty=true;renderSheet()}break;
   case'cNext':if(C){C.step='details';renderSheet()}break;
   case'cBack':if(C){C.step='pages';renderSheet()}break;
   case'cCreate':if(C)createPDF();break;
   case'crCancel':closeCrop();break;
   case'crReset':if(CR){CR.q=FULL.map(x=>[...x]);drawCrop()}break;
-  case'crDone':{if(!CR||!C)break;const p=C.pages[CR.i];p.quad=isFull(CR.q)?null:CR.q;closeCrop();p.prev=null;renderSheet();await preview(p);renderSheet();break}
+  case'crAuto':if(CR){const q=detectQuad(CR.c);if(q){CR.q=q;drawCrop()}else toast('Не вижу края листа — поставь углы вручную')}break;
+  case'crDone':{if(!CR||!C)break;const p=CR.p;p.quad=isFull(CR.q)?null:CR.q;p.miss=false;C.dirty=true;closeCrop();p.prev=null;renderSheet();await preview(p);renderSheet();break}
  }
 });
 document.addEventListener('keydown',e=>{
@@ -870,6 +1207,7 @@ document.addEventListener('input',e=>{
 function autoName(){if(!C||C.nameEdited)return;const s=subj(C.sid);C.name=makeName({subject:s?.name,type:C.type,title:C.title});const n=$('#cN');if(n)n.value=C.name}
 document.addEventListener('change',async e=>{
  const t=e.target;
+ if(t.id==='fiZip'){const z=t.files[0];if(z)restore(z);return}
  if(t.dataset.inp){const fs=[...t.files];t.value='';addFiles(fs);return}
  if(t.id==='fdl'){const f=fileById(nav.fid);if(f){f.deadline=t.value;save();render()}}
  if(!C)return;
@@ -888,12 +1226,23 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({nav,hist}));
 async function start(d){
  try{db=await openDB()}catch(e){db=null;persistOK=false}
- try{const st=await kvGet('state');if(st&&Array.isArray(st.subjects)){S=Object.assign(S,st);S.settings={...DEF_SET,...st.settings}}else{seed();save()}}catch(e){seed()}
+ try{const st=await kvGet('state');if(st&&Array.isArray(st.subjects)){S=Object.assign(S,st);S.settings={...DEF_SET,...st.settings};const fl=S.settings.filter;if(fl){S.settings.scan=fl!=='orig';S.settings.color=fl!=='bw';delete S.settings.filter}}else{seed();save()}}catch(e){seed()}
  if(d&&d.nav&&VIEWS[d.nav.view]){nav=d.nav;hist=Array.isArray(d.hist)?d.hist:[]}
  renderChrome();render();updStorage();
+ if(/[?&]shared/.test(location.search))takeShared();
+}
+/* Фото, присланные через «Поделиться» из галереи: их складывает сюда sw.js */
+async function takeShared(){
+ try{
+  history.replaceState(null,'',location.pathname);
+  const c=await caches.open('listok-share'),keys=await c.keys(),fs=[];
+  for(const k of keys){const r=await c.match(k),b=await r.blob();fs.push(new File([b],decodeURIComponent(r.headers.get('X-Name')||'фото.jpg'),{type:b.type}));await c.delete(k)}
+  if(!fs.length)return toast('Фото не дошли — попробуй ещё раз');
+  openCreate();addFiles(fs);
+ }catch(e){toast('Не получилось принять фото')}
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
-if(!hot&&'serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if(!hot&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
