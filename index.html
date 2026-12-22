@@ -560,8 +560,8 @@ function vSettings(){
  <p><b style="color:var(--ink)">iPhone:</b> Safari → «Поделиться» → «На экран Домой». <b style="color:var(--ink)">Android:</b> меню Chrome ⋮ → «Добавить на главный экран». Так файлы не сотрутся, а сайт будет открываться как приложение.</p>
  <button class="btn dan" style="margin-top:18px" data-act="wipe">${ic('trash')}Удалить все данные</button></div></div>`;
 }
-// Имя аккаунта на goatcounter.com. Пока пусто, статистика выключена
-const STAT_CODE='',STAT_HOST='mhol-spcpu.github.io';
+// Имя аккаунта на goatcounter.com. Если стереть, статистика выключится
+const STAT_CODE='listok-stat',STAT_HOST='mhol-spcpu.github.io';
 const VIEWS={home:vHome,subject:vSubject,type:vType,file:vFile,recent:vRecent,deadlines:vDeadlines,settings:vSettings};
 function render(scroll){
  let h=(VIEWS[nav.view]||vHome)();
