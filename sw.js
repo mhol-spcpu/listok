@@ -1,5 +1,5 @@
 // Офлайн-кэш: сайт открывается даже без интернета
-const V='listok-v3',SHARE='listok-share';
+const V='listok-v4',SHARE='listok-share';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==SHARE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
