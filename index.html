@@ -94,6 +94,26 @@ main{padding:34px 44px 60px}
 </style>
 <style>
 .top{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.sbar{position:relative;flex:1}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:21px;letter-spacing:-.02em}
+.wm{white-space:nowrap}
+.lk{position:relative;display:inline-block}
+.hat{display:none;position:absolute;left:50%;top:-6px;width:18px;height:15px;transform:translateX(-44%) rotate(12deg);overflow:visible}
+.xmas .hat{display:block}
+.snow{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;pointer-events:none}
+.search>*:not(.snow){position:relative}
+.runner{position:absolute;left:0;bottom:calc(100% - 3px);width:28px;height:36px;touch-action:manipulation;z-index:2}
+.runner::before{content:"";position:absolute;inset:-6px -9px -4px}
+.runner canvas,.rfly canvas{display:block;width:28px;height:36px;image-rendering:pixelated;position:relative}
+.runner:focus-visible{outline-offset:4px;border-radius:6px}
+@media(max-width:899px){.top{flex-direction:column;align-items:stretch;gap:32px}}
+.wob{animation:wob .4s}
+@keyframes wob{25%{transform:rotate(-.9deg)}60%{transform:rotate(.7deg)}}
+.boomlay{position:fixed;inset:0;z-index:85;touch-action:none}
+.rfly{position:fixed;left:0;top:0;will-change:transform}
+.rsay{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:600;padding:9px 14px;border-radius:14px;background:rgba(32,29,50,.96);border:1px solid var(--line);animation:up .25s}
+.boom .glass,.boom .side{backdrop-filter:none;-webkit-backdrop-filter:none}
+.boom .side{background:none;border-color:transparent;transition:background .5s,border-color .5s}
 .search{flex:1;display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;border-radius:18px;color:var(--mut)}
 .search input{flex:1;background:none;border:0;outline:0;font-size:16px;color:var(--ink);height:100%}
 .search input::placeholder{color:var(--dim)}
@@ -247,7 +267,11 @@ input[type=date].inp{min-width:0;display:flex;align-items:center}
 .nudge b{display:block;color:var(--ink);font-size:15px}
 .nudge .btn{height:44px;padding:0 14px;font-size:14px}
 .pg .n{position:absolute;top:8px;left:8px;background:rgba(10,9,17,.75);font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px}
-.pg .tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.pages{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pg .im img{pointer-events:none;-webkit-user-drag:none}
+.pg.hole{opacity:.28;outline:2px dashed var(--acc2);outline-offset:-2px}
+.ghost{position:fixed;z-index:58;margin:0;pointer-events:none;box-shadow:0 24px 50px -8px rgba(0,0,0,.7),0 0 0 2px var(--acc2);background:#1b182b;transition:scale .16s;scale:1.06;will-change:left,top}
+.pg .tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
 .pg .tl button{height:44px;display:grid;place-items:center;color:var(--mut)}
 .pg .tl button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .pg .tl button[disabled]{opacity:.25;pointer-events:none}
@@ -268,6 +292,8 @@ input[type=date].inp{min-width:0;display:flex;align-items:center}
 .cwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;touch-action:none;cursor:grab}
 .hd::after{content:"";width:24px;height:24px;border-radius:50%;border:3px solid #fff;background:rgba(116,102,255,.7);box-shadow:0 2px 12px rgba(0,0,0,.6)}
+.loupe{position:absolute;top:12px;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#07060c;display:none;pointer-events:none;z-index:3}
+.loupe.on{display:block}
 .chint{text-align:center;color:var(--mut);font-size:14px;padding:0 20px 10px}
 .dlg{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,4,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .dlg.on{display:flex}
@@ -331,6 +357,10 @@ move:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2.2 2.2h7.2A2.5 2.5 0 0 1 21 9.7v7
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const logo=()=>`<svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="url(#lgG)"/><path d="M10 14.5a2.5 2.5 0 0 1 2.5-2.5h4.5l2.5 2.5h8a2.5 2.5 0 0 1 2.5 2.5v8.5a2.5 2.5 0 0 1-2.5 2.5h-15a2.5 2.5 0 0 1-2.5-2.5z" fill="#fff"/><path d="M15 21h10M15 24.5h6" stroke="#6a57f0" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+/* Новый год: с 10 декабря по 14 января примерно при каждом третьем открытии. Посмотреть в любой день: добавь к адресу ?ny */
+const NY=(()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();return /[?&]ny\b/.test(location.search)||location.hash==='#ny'||((m===11&&n>=10)||(m===0&&n<=14))&&Math.random()<.35})();
+document.documentElement.classList.toggle('xmas',NY);
+const word=()=>`<span class="wm">Листо<span class="lk">к<svg class="hat" viewBox="0 0 19 16" aria-hidden="true"><path d="M2.5 12C3 6 7 1.5 11 1.5c3 0 5 2 5.6 5.2" fill="#e5384f"/><path d="M2.5 12C3 6 7 1.5 11 1.5c2.6 0 3.6 5 4 10.5z" fill="#e5384f"/><rect x="1" y="10.6" width="15.5" height="4.2" rx="2.1" fill="#fff"/><circle cx="16.8" cy="7.6" r="2.1" fill="#fff"/></svg></span></span>`;
 const fold=c=>`<svg class="fold" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 9a5 5 0 0 1 5-5h14.5l6 6H55a5 5 0 0 1 5 5v6H4z" fill="${esc(c)}" opacity=".55"/><rect x="2" y="15" width="60" height="35" rx="7" fill="${esc(c)}"/><rect x="2" y="15" width="60" height="35" rx="7" fill="url(#shine)"/></svg>`;
 const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;if(n>10&&n<20)return c;if(m>1&&m<5)return b;if(m===1)return a;return c};
 const fmtSize=b=>b<1048576?`${Math.max(1,Math.round(b/1024))} КБ`:`${(b/1048576).toFixed(1).replace('.',',')} МБ`;
@@ -381,7 +411,7 @@ function makeName({subject='',type='',title=''}){
 /* ===== Интерфейс: оболочка ===== */
 function renderChrome(){
  const it=[['home','folder','Мои работы'],['recent','clock','Недавние'],['deadlines','cal','Дедлайны'],['settings','gear','Настройки']];
- $('#side').innerHTML=`<div class="logo">${logo()}<span>Листок</span></div>${it.map(([v,i,t])=>`<button class="nv" data-act="go" data-v="${v}">${ic(i)}${t}</button>`).join('')}<div class="grow"></div><div class="store"><span>Занято на устройстве</span><b id="stT">—</b><div class="bar"><i id="stB"></i></div></div><button class="btn pri" data-act="create">${ic('plus')}Создать PDF</button>`;
+ $('#side').innerHTML=`<div class="logo">${logo()}${word()}</div>${it.map(([v,i,t])=>`<button class="nv" data-act="go" data-v="${v}">${ic(i)}${t}</button>`).join('')}<div class="grow"></div><div class="store"><span>Занято на устройстве</span><b id="stT">—</b><div class="bar"><i id="stB"></i></div></div><button class="btn pri" data-act="create">${ic('plus')}Создать PDF</button>`;
  const tb=([v,i,t])=>`<button class="tb" data-act="go" data-v="${v}">${ic(i)}<span>${t}</span></button>`;
  $('#tabs').innerHTML=tb(it[0]).replace('Мои работы','Папки')+tb(it[1])+`<button class="tb plus" data-act="create" aria-label="Создать PDF"><span>${ic('plus')}</span></button>`+tb(it[2])+tb(it[3]);
 }
@@ -417,7 +447,7 @@ const notBacked=()=>S.files.filter(f=>(f.updated||f.created)>(S.lastBackup||0)).
 function vHome(){
  const hot=S.files.filter(f=>f.deadline&&f.status!=='done').sort((a,b)=>a.deadline.localeCompare(b.deadline));
  const rec=[...S.files].sort(byNew).slice(0,5),un=notBacked();
- return `<div class="top"><span class="mlogo">${logo()}</span><label class="search glass">${ic('search')}<input id="q" type="search" placeholder="Поиск по работам…" autocomplete="off" aria-label="Поиск по работам"></label></div>
+ return `<div class="top"><div class="brand mlogo">${logo()}${word()}</div><div class="sbar" id="sbar"><button class="runner" id="runner" data-act="poke" aria-label="Листочек"><canvas width="14" height="18"></canvas></button><label class="search glass">${NY?'<canvas class="snow" id="snow" aria-hidden="true"></canvas>':''}${ic('search')}<input id="q" type="search" placeholder="Поиск по работам…" autocomplete="off" aria-label="Поиск по работам"></label></div></div>
  <div id="sres" hidden></div>
  <div id="homeBody">
  <div class="hero"><div><h1>Мои работы</h1><p>Фото тетради — PDF — нужная папка</p></div><button class="btn pri" data-act="create">${ic('plus')}Создать PDF</button></div>
@@ -493,6 +523,7 @@ function render(scroll){
  if(scroll)window.scrollTo(0,0);
  if(nav.view==='settings')updEx();
  if(nav.view==='file')loadPages();
+ if(nav.view==='home')startRunner();
 }
 function go(n,push=true){if(push)hist.push(nav);else hist=[];nav=n;render(true)}
 function back(){nav=hist.pop()||{view:'home'};render(true)}
@@ -626,6 +657,7 @@ async function heicToJpeg(file){
 /* ===== Автопоиск листа ===== */
 /* На вход — маленькая копия фото (около 360 px). На выход — 4 угла в долях кадра или null, если уверенности нет. */
 function findSheet(d,w,h){
+ const W={b:.3,mh:.221,inn:-.375,k:[.264,.093,2.004,-.095,-.567,-3.774,-.455,1.764,.38,-.719,.58,-.28]};
  const N=w*h;
  /* 1. Каналы: R, G, B и «бумажность» (минимум из трёх: у бумаги он высокий, у дерева и кожи — низкий) */
  const ch=[0,1,2].map(()=>new Float32Array(N));
@@ -676,34 +708,63 @@ function findSheet(d,w,h){
   return Math.min(L[0],L[2])/Math.max(L[0],L[2])>.45&&Math.min(L[1],L[3])/Math.max(L[1],L[3])>.45};
  /* 3. Насколько похоже, что по этой стороне проходит край листа: внутри и снаружи должны быть разные цвета */
  const at=(a,x,y)=>a[(y<0?0:y>h-1?h-1:y+.5|0)*w+(x<0?0:x>w-1?w-1:x+.5|0)];
- const memo=new Map();
+ let fine=false;const memo=new Map();
  const side=(a,b)=>{
   if(a.id&&b.id){const k=a.id*1000+b.id;let r=memo.get(k);if(!r){r=edge(a,b);memo.set(k,r)}return r}
   return edge(a,b)};
+ /* Есть ли край листа в точке (x,y), если лист лежит со стороны (nx,ny). -1 — точка у границы кадра */
+ let sg0=0;
+ const spot=(x,y,nx,ny)=>{
+  if(x-nx*3<1||y-ny*3<1||x-nx*3>w-2||y-ny*3>h-2)return-1;
+  if(x<1||y<1||x>w-2||y>h-2||x+nx*4<0||y+ny*4<0||x+nx*4>w-1.6||y+ny*4>h-1.6||x-nx*4<0||y-ny*4<0||x-nx*4>w-1.6||y-ny*4>h-1.6)return-1;
+  sg0=0;
+  let g=0,wk=0,g5=0;
+  for(let o=-2;o<=2;o++){
+   const X=x+nx*o,Y=y+ny*o,i=(Y<0?0:Y>h-1?h-1:Y+.5|0)*w+(X<0?0:X>w-1?w-1:X+.5|0),v=G[i];if(v<1.4)continue;
+   if(v>g&&o>-2&&o<2)g=v;if(v>g5)g5=v;
+   const p=Math.abs(GX[i]*nx+GY[i]*ny);if(p>v*.85&&p>wk)wk=p}
+  if(g5<1.4)return 0;
+  /* Сверяем и вплотную к линии, и подальше: у сгиба тетради по обе стороны бумага, у края листа — нет */
+  let D=0,F=0;const far=x-nx*11>=0&&y-ny*11>=0&&x-nx*11<w&&y-ny*11<h;
+  const i1=(y+ny*4+.5|0)*w+(x+nx*4+.5|0),i2=(y-ny*4+.5|0)*w+(x-nx*4+.5|0),i3=far?(Math.min(h-1,Math.max(0,y+ny*11+.5))|0)*w+(Math.min(w-1,Math.max(0,x+nx*11+.5))|0):0,i4=far?(Math.min(h-1,y-ny*11+.5)|0)*w+(Math.min(w-1,x-nx*11+.5)|0):0;
+  for(let k=0;k<3;k++){const c=C[k],v=Math.abs(c[i1]-c[i2]);if(v>D)D=v;if(far){const z=Math.abs(c[i3]-c[i4]);if(z>F)F=z}}
+  const D0=D;if(far)D=Math.min(D,F*1.3);
+  const i=(y+.5|0)*w+(x+.5|0),al=G[i]>1?Math.abs(GX[i]*nx+GY[i]*ny)/G[i]:0,sh=Math.min(1,Math.max(.1,(g/(D0+1)-.3)/.3));
+  sg0=P[i1]-P[i2];
+  return Math.max(Math.min(1,Math.max(0,(D-5)/16))*Math.min(1,g/9)*sh*(al>.8?1:.55),
+   /* Слабый край: белый лист на белом листе */
+   .7*Math.min(1,Math.max(0,(wk-1.4)/3.2))*Math.min(1,Math.max(.25,D/4))*sh)};
+ const NO={s:0,hit:0,brd:0,sg:0,mg:.5,L:1,e0:0,e1:0,x0:1,x1:1};
  const edge=(a,b)=>{
-  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,n=Math.max(12,Math.min(48,L/4|0));
-  let s=0,brd=0,sg=0,hit=0;
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,n=fine?Math.max(15,Math.min(55,L/5|0)):Math.max(12,Math.min(26,L/12|0)),E=Math.round(n*.2);
+  let s=0,brd=0,sg=0,hit=0,mg=0,mn=0,e0=0,e1=0,x0=0,x1=0;
+  /* Быстрая проверка по 8 точкам: большинство случайных линий отпадает сразу */
+  if(!fine){let z=0;for(let t=.08;t<1;t+=.12){const v=spot(a[0]+dx*t,a[1]+dy*t,nx,ny);if(v<0||v>.2)z++;if(t>.5&&!z)return NO}if(z<3)return NO}
   for(let k=0;k<n;k++){
-   const t=(k+.5)/n*.92+.04,x=a[0]+dx*t,y=a[1]+dy*t;
-   if(x-nx*3<1||y-ny*3<1||x-nx*3>w-2||y-ny*3>h-2){brd++;continue}
-   /* Сверяем и вплотную к линии, и подальше: у сгиба тетради по обе стороны бумага, у края листа — нет */
-   let D=0,F=0;const far=x-nx*11>=0&&y-ny*11>=0&&x-nx*11<w&&y-ny*11<h;
-   for(const c of C){const v=Math.abs(at(c,x+nx*4,y+ny*4)-at(c,x-nx*4,y-ny*4));if(v>D)D=v;if(far){const z=Math.abs(at(c,x+nx*11,y+ny*11)-at(c,x-nx*11,y-ny*11));if(z>F)F=z}}
-   const D0=D;if(far)D=Math.min(D,F*1.3);
-   let g=0;for(let o=-1.5;o<=1.5;o+=1.5){const v=at(G,x+nx*o,y+ny*o);if(v>g)g=v}
-   const i=(y+.5|0)*w+(x+.5|0),al=G[i]>1?Math.abs(GX[i]*nx+GY[i]*ny)/G[i]:0;
-   const v=Math.min(1,Math.max(0,(D-5)/16))*Math.min(1,g/9)*Math.min(1,Math.max(.1,(g/(D0+1)-.3)/.3))*(al>.8?1:.55);
-   s+=v;if(v>.35)hit++;
-   sg+=at(P,x+nx*4,y+ny*4)-at(P,x-nx*4,y-ny*4);
+   const t=(k+.5)/n*.96+.02,x=a[0]+dx*t,y=a[1]+dy*t;
+   /* Поля: сразу за краем настоящего листа чисто, а чужие края и рисунки там выдают ошибку */
+   for(let o=7;o<=17;o+=fine?2:5){const X=x+nx*o,Y=y+ny*o;if(X<2||Y<2||X>w-3||Y>h-3)continue;mn++;const g=G[(Y+.5|0)*w+(X+.5|0)];if(g>2.6)mg+=Math.min(1,(g-2.6)/5)}
+   let v=spot(x,y,nx,ny);
+   if(v<0){brd++;v=.4}else{s+=v;if(v>.25)hit++;sg+=sg0}
+   if(k<E)e0+=v/E;if(k>=n-E)e1+=v/E;
   }
+  /* За углом край листа обрывается. Если линия тянется дальше, она чужая */
+  for(let o=6;o<=26;o+=10){const p=spot(a[0]-ux*o,a[1]-uy*o,nx,ny),q=spot(b[0]+ux*o,b[1]+uy*o,nx,ny);if(p>.2)x0+=1/3;if(q>.2)x1+=1/3}
   const m=n-brd;
-  return{s:(s+brd*.5)/n,hit:m?hit/m:0,brd:brd/n,sg:m?sg/m:0}};
+  return{s:m?s/m:0,hit:m?hit/m:0,brd:brd/n,sg:m?sg/m:0,mg:mn?mg/mn:0,L,e0,e1,x0,x1}};
  const rate=q=>{
   const A=area(q)/N;if(A<.1||!shapeOK(q))return null;
-  const S=[side(q[0],q[1]),side(q[1],q[2]),side(q[2],q[3]),side(q[3],q[0])],mn=Math.min(...S.map(x=>x.s)),av=S.reduce((a,x)=>a+x.s,0)/4,bs=S.filter(x=>x.brd>.6).length;
+  const S=[side(q[0],q[1]),side(q[1],q[2]),side(q[2],q[3]),side(q[3],q[0])];
+  let av=0,mn=1,bs=0,inv=0,mg=0,gap=0,ca=0,cm=1,ex=0,mh=1;
+  for(let i=0;i<4;i++){
+   const x=S[i],z=S[(i+1)%4],v=x.s*(1-x.brd)+W.b*x.brd,c=Math.min(x.e1,z.e0);
+   av+=v/4;if(v<mn)mn=v;mg+=Math.min(.5,x.mg)/4;ca+=c/4;if(c<cm)cm=c;ex+=(x.x0+x.x1)/8;
+   if(x.brd>.6)bs++;else{if(x.sg<-3)inv++;gap+=Math.max(0,.8-x.hit)/4;if(x.hit<mh)mh=x.hit}
+  }
   if(bs>3)return null;
-  const inv=S.filter(x=>x.brd<.6&&x.sg<-3).length;
-  return{q,S,mn,av,bs,A,v:av*.6+mn*.4+Math.min(A,.8)*.28-inv*.07-bs*.04}};
+  const l1=S[0].L+S[2].L,l2=S[1].L+S[3].L,ar=Math.max(l1,l2)/Math.min(l1,l2),f=[av,mn,Math.min(A,.8),inv,bs,mg,gap,ca,cm,ex,Math.exp(-(((ar-1.42)/.2)**2)),Math.max(0,ar-1.8)];
+  let v=0;for(let i=0;i<12;i++)v+=f[i]*W.k[i];
+  f[13]=mh;v+=mh*W.mh;return{q,S,mn,av,bs,A,f,v}};
  const cand=[];
  const push=q=>{if(!q||q.some(p=>!p||!isFinite(p[0]+p[1])))return;const r=rate(order(q));if(r)cand.push(r)};
  /* 4а. Кандидаты по яркости: самое большое светлое пятно при разных порогах */
@@ -742,63 +803,106 @@ function findSheet(d,w,h){
   }
   if(H.length===4)push(H);
  }
+ let LV=[],LH=[];
  /* 4б. Кандидаты по прямым линиям (Хаф) — выручает, когда лист лежит на светлом столе */
  {
   const TH=90,D=Math.hypot(w,h),R=Math.ceil(D)*2+1,acc=new Float32Array(TH*R),cs=[],sn=[];
   for(let t=0;t<TH;t++){cs.push(Math.cos(t*Math.PI/TH));sn.push(Math.sin(t*Math.PI/TH))}
   for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
-   const i=y*w+x,g=G[i];if(g<4)continue;
+   const i=y*w+x,g=G[i];if(g<1.6)continue;
    const nx=GX[i]/g,ny=GY[i]/g;
    if(at(G,x+nx,y+ny)>g||at(G,x-nx,y-ny)>g)continue;
-   let a=Math.atan2(ny,nx);if(a<0)a+=Math.PI;const t0=Math.round(a/Math.PI*TH),wt=Math.min(1,g/16);
+   let a=Math.atan2(ny,nx);if(a<0)a+=Math.PI;const t0=Math.round(a/Math.PI*TH),wt=Math.min(1,.25+(g-1.6)/6);
    for(let k=-3;k<=3;k++){const t=(t0+k+TH)%TH;acc[t*R+Math.round(x*cs[t]+y*sn[t]+D)]+=wt}
   }
   const pick=ok=>{const o=[],u=new Uint8Array(acc.length);
-   for(let n=0;n<11;n++){
+   for(let n=0;n<22;n++){
     let b=0,k=-1;for(let t=0;t<TH;t++){if(!ok(t))continue;for(let r=0,j=t*R;r<R;r++,j++)if(acc[j]>b&&!u[j]){b=acc[j];k=j}}
     if(k<0||b<Math.min(w,h)*.1)break;
     const t=k/R|0,r=k%R-D;o.push([t,r]);
-    for(let a=-5;a<=5;a++)for(let e=-7;e<=7;e++){let T=t+a,q=r;if(T<0||T>=TH){T=(T+TH)%TH;q=-r}const j=Math.round(q+e+D);if(j>=0&&j<R)u[T*R+j]=1}
+    for(let a=-3;a<=3;a++)for(let e=-5;e<=5;e++){let T=t+a,q=r;if(T<0||T>=TH){T=(T+TH)%TH;q=-r}const j=Math.round(q+e+D);if(j>=0&&j<R)u[T*R+j]=1}
    }
    return o.map(([t,r])=>{const p=[r*cs[t],r*sn[t]];return[p,[p[0]-sn[t]*100,p[1]+cs[t]*100]]})};
   const V=pick(t=>t<TH*.25||t>TH*.75),Hh=pick(t=>t>=TH*.25&&t<=TH*.75);
   V.push([[0,0],[0,1]],[[w-1,0],[w-1,1]]);Hh.push([[0,0],[1,0]],[[0,h-1],[1,h-1]]);
+  LV=V.slice(0,-2);LH=Hh.slice(0,-2);
   let id=1;
   const X=V.map(v=>Hh.map(z=>{const p=meet(...v,...z);if(!p||p[0]<-.03*w||p[0]>1.03*w||p[1]<-.03*h||p[1]>1.03*h)return null;p.id=id++;return p}));
-  for(let a=0;a<V.length;a++)for(let b=a+1;b<V.length;b++)for(let c=0;c<Hh.length;c++){
-   if(!X[a][c]||!X[b][c])continue;
-   for(let e=c+1;e<Hh.length;e++)if(X[a][e]&&X[b][e])push([X[a][c],X[b][c],X[b][e],X[a][e]]);
-  }
+  /* Сначала отсеиваем стороны, вдоль которых края почти нет, и только из оставшихся собираем листы */
+  const nv=V.length,nh=Hh.length,ok=x=>x.brd>.6||x.hit>.42&&x.s>.12;
+  const Lf=[],Rt=[],Tp=[],Bt=[];
+  for(let a=0;a<nv;a++)for(let c=0;c<nh;c++)for(let e=0;e<nh;e++){
+   const p=X[a][c],q=X[a][e];if(!p||!q||q[1]-p[1]<h*.2)continue;
+   if(ok(side(q,p)))(Lf[c*nh+e]=Lf[c*nh+e]||[]).push(a);if(ok(side(p,q)))(Rt[c*nh+e]=Rt[c*nh+e]||[]).push(a)}
+  for(let c=0;c<nh;c++)for(let a=0;a<nv;a++)for(let b=0;b<nv;b++){
+   const p=X[a][c],q=X[b][c];if(!p||!q||q[0]-p[0]<w*.2)continue;
+   if(ok(side(p,q)))Tp[c*nv*nv+a*nv+b]=1;if(ok(side(q,p)))Bt[c*nv*nv+a*nv+b]=1}
+  for(let c=0;c<nh;c++)for(let e=0;e<nh;e++){const l=Lf[c*nh+e],r=Rt[c*nh+e];if(!l||!r)continue;
+   for(const a of l)for(const b of r)if(Tp[c*nv*nv+a*nv+b]&&Bt[e*nv*nv+a*nv+b]){const z=rate([X[a][c],X[b][c],X[b][e],X[a][e]]);if(z)cand.push(z)}}
  }
  if(!cand.length)return null;
  cand.sort((a,b)=>b.v-a.v);
+ /* Если внутри от края до края проходит ещё одна граница, значит, мы захватили два листа */
+ const inner=q=>{
+  let r=0;
+  for(const[Ls,a,b,c,e]of[[LV,q[0],q[1],q[3],q[2]],[LH,q[0],q[3],q[1],q[2]]]){
+   let m=0;const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(e[0]-c[0],e[1]-c[1]);
+   for(const l of Ls){
+    const p=meet(l[0],l[1],a,b),z=meet(l[0],l[1],c,e);if(!p||!z)continue;
+    const t=((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/l1,u=((z[0]-c[0])*(e[0]-c[0])+(z[1]-c[1])*(e[1]-c[1]))/l2;
+    if(t<5||u<5||t>l1-5||u>l2-5||Math.max(t,u)<9||Math.min(l1-t,l2-u)>l1-9||Math.max(l1-t,l2-u)<9)continue;
+    for(const x of[edge(p,z),edge(z,p)])if(x.hit>.6&&x.brd<.3)m=Math.max(m,x.s*(x.hit-.5)*2);
+   }
+   r+=m}
+  return r};
+ {const u=[];for(const c of cand){if(u.length>=70)break;if(u.some(o=>o.q.every((p,i)=>Math.abs(p[0]-c.q[i][0])+Math.abs(p[1]-c.q[i][1])<3)))continue;c.f[12]=c.inn=inner(c.q);c.v+=c.inn*W.inn;u.push(c)}cand.length=0;cand.push(...u)}
+ cand.sort((a,b)=>b.v-a.v);
  /* 5. Подгоняем углы точно по границе */
  const fit=q=>{let s=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(10,L/5|0);let u=0;for(let k=0;k<n;k++){const t=(k+.5)/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;u+=x<2||y<2||x>w-3||y>h-3?6:Math.min(22,at(G,x,y))}s+=u/n}return s};
- let best=null;
- for(const c of cand.slice(0,6)){
-  let q=c.q.map(p=>[Math.min(w-1,Math.max(0,p[0])),Math.min(h-1,Math.max(0,p[1]))]),f=fit(q);
-  for(const s of[3,2,1,.5])for(let it=0;it<8;it++){
+ /* Возвращаем несколько непохожих вариантов, лучший — первый. good: можно ли доверять без проверки */
+ fine=true;const res=[];
+ for(const c of cand.slice(0,40)){
+  if(res.length>=4)break;
+  const near=q=>res.some(r=>r.q.every((p,i)=>Math.hypot(p[0]-q[i][0],p[1]-q[i][1])<9));
+  if(near(c.q))continue;
+  let q=c.q.map(p=>[Math.min(w-1,Math.max(0,p[0])),Math.min(h-1,Math.max(0,p[1]))]),f=fit(q);const q0=q.map(p=>[...p]);
+  for(const s of[2,1,.5])for(let it=0;it<5;it++){
    let mv=false;
-   for(let i=0;i<4;i++)for(const[dx,dy]of[[s,0],[-s,0],[0,s],[0,-s],[s,s],[-s,-s],[s,-s],[-s,s]]){
-    const p=q[i],n=[Math.min(w-1,Math.max(0,p[0]+dx)),Math.min(h-1,Math.max(0,p[1]+dy))];q[i]=n;const v=fit(q);if(v>f+1e-4){f=v;mv=true}else q[i]=p}
+   for(let i=0;i<4;i++)for(const[dx,dy]of[[s,0],[-s,0],[0,s],[0,-s]]){
+    const p=q[i],n=[Math.min(w-1,Math.max(0,p[0]+dx)),Math.min(h-1,Math.max(0,p[1]+dy))];if(Math.hypot(n[0]-q0[i][0],n[1]-q0[i][1])>6)continue;q[i]=n;const v=fit(q);if(v>f+1e-4){f=v;mv=true}else q[i]=p}
    if(!mv)break;
   }
-  const r=rate(q);if(r&&(!best||r.v>best.v))best=r;
+  let r=rate(q);if(!r||r.v+.12<c.v-(c.inn||0)*W.inn){q=q0;r=rate(q)||c}
+  if(near(q))continue;
+  const in_=r.S.filter(s=>s.brd<=.6),good=in_.length>0&&in_.every(s=>s.hit>.36)&&in_.reduce((a,s)=>a+s.s,0)/in_.length>.33&&r.A>(in_.length<2?.6:.12);
+  const cx=q.reduce((a,p)=>a+p[0],0)/4,cy=q.reduce((a,p)=>a+p[1],0)/4;
+  /* Чуть внутрь, чтобы по краям не оставалось полоски стола */
+  res.push({q,good,av:r.av,out:q.map(p=>{const bx=p[0]<2||p[0]>w-3,by=p[1]<2||p[1]>h-3;return[bx?(p[0]<2?0:1):(p[0]+(cx-p[0])*.006+.5)/w,by?(p[1]<2?0:1):(p[1]+(cy-p[1])*.006+.5)/h]})});
  }
- if(!best)return null;
- const weak=best.S.filter(s=>s.brd<.6&&(s.s<.3||s.hit<.45)).length;
- if(best.av<.5||weak||best.A<.12)return null;
- /* Чуть внутрь, чтобы по краям не оставалось полоски стола */
- const cx=best.q.reduce((a,p)=>a+p[0],0)/4,cy=best.q.reduce((a,p)=>a+p[1],0)/4;
- return best.q.map(p=>{const bx=p[0]<2||p[0]>w-3,by=p[1]<2||p[1]>h-3;return[bx?(p[0]<2?0:1):(p[0]+(cx-p[0])*.008+.5)/w,by?(p[1]<2?0:1):(p[1]+(cy-p[1])*.008+.5)/h]});
+ return res.length?res.map(r=>({q:r.out,good:r.good,av:r.av})):null;
 }
-function detectQuad(src){
+/* Считаем в отдельном потоке, чтобы экран не замирал. Не вышло — считаем прямо здесь */
+let sw=null;const sq=new Map();let sn=0;
+function sheetWorker(){
+ if(sw!==null)return sw;
  try{
-  let c=src,w=src.width,h=src.height;const k=360/Math.max(w,h),W=Math.max(8,Math.round(w*Math.min(1,k))),H=Math.max(8,Math.round(h*Math.min(1,k)));
+  sw=new Worker(URL.createObjectURL(new Blob([findSheet.toString()+';onmessage=e=>{let r=null;try{r=findSheet(e.data.d,e.data.w,e.data.h)}catch(x){}postMessage({id:e.data.id,r})}'],{type:'text/javascript'})));
+  sw.onmessage=e=>{sq.get(e.data.id)?.(e.data.r);sq.delete(e.data.id)};
+  sw.onerror=()=>{sw=false;for(const f of sq.values())f(undefined);sq.clear()};
+ }catch(e){sw=false}
+ return sw;
+}
+/* Возвращает варианты [{q,good}], лучший первым */
+async function findSheets(src){
+ try{
+  let c=src,w=src.width,h=src.height;const k=Math.min(1,420/Math.max(w,h)),W=Math.max(8,Math.round(w*k)),H=Math.max(8,Math.round(h*k));
   /* Уменьшаем по шагам, чтобы клетка и буквы не превращались в рябь */
   while(w>W||h>H){w=Math.max(W,w>>1);h=Math.max(H,h>>1);const n=cv(w,h),x=n.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);c=n}
-  return findSheet(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height);
- }catch(e){return null}
+  const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,wk=sheetWorker();
+  let r;if(wk)r=await new Promise(res=>{const id=++sn;sq.set(id,res);setTimeout(()=>{if(sq.delete(id))res(null)},15000);wk.postMessage({id,d,w:c.width,h:c.height})});
+  if(r===undefined)r=findSheet(d,c.width,c.height);
+  return r||[];
+ }catch(e){return[]}
 }
 async function importFile(file){
  let src;
@@ -807,7 +911,7 @@ async function importFile(file){
  }
  const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,k=Math.min(1,2400/Math.max(W,H));
  const c=cv(Math.round(W*k),Math.round(H*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src.close?.();
- const quad=detectQuad(c),blob=await toBlob(c,'image/jpeg',.9);c.width=c.height=0;return{blob,quad};
+ const found=await findSheets(c),blob=await toBlob(c,'image/jpeg',.9);c.width=c.height=0;return{blob,found};
 }
 const FULL=[[0,0],[1,0],[1,1],[0,1]];
 const isFull=q=>!q||q.every((p,i)=>Math.abs(p[0]-FULL[i][0])<.004&&Math.abs(p[1]-FULL[i][1])<.004);
@@ -1025,20 +1129,21 @@ async function editPages(f){
 function closeCreate(){C=null;$('#ov').classList.remove('on');$('#sheet').innerHTML='';document.body.style.overflow=''}
 const fileInputs=()=>`<button class="btn pri" data-act="pick" data-k="cam">${ic('cam')}Снять</button><button class="btn gh" data-act="pick" data-k="gal">${ic('img')}Из галереи</button>`;
 function pageCard(p,i,n){
- return `<div class="pg"><div class="im" ${p.blob?`data-act="pCrop" data-i="${i}" role="button" tabindex="0" aria-label="Поправить края, страница ${i+1}"`:''}>${p.prev?`<img src="${p.prev}" alt="Страница ${i+1}">`:'<span class="spin"></span>'}<span class="n">${i+1}</span>${p.blob&&p.prev?`<button class="cb ${p.color?'col':''}" data-act="pCol" data-i="${i}" aria-label="Страница ${i+1}: ${p.color?'цветная, сделать чёрно-белой':'чёрно-белая, сделать цветной'}"><span>${p.color?'Цвет':'Ч/Б'}</span></button>`:''}${p.miss?'<span class="nf">Края не найдены — нажми и поправь</span>':''}</div><div class="tl"><button data-act="pL" data-i="${i}" aria-label="Сдвинуть назад" ${i===0?'disabled':''}>${ic('back')}</button><button data-act="pRot" data-i="${i}" aria-label="Повернуть" ${p.blob?'':'disabled'}>${ic('rot')}</button><button data-act="pCrop" data-i="${i}" aria-label="Обрезать" ${p.blob?'':'disabled'}>${ic('crop')}</button><button data-act="pDel" data-i="${i}" aria-label="Удалить страницу">${ic('trash')}</button><button data-act="pR" data-i="${i}" aria-label="Сдвинуть вперёд" ${i===n-1?'disabled':''}>${ic('right')}</button></div></div>`;
+ return `<div class="pg" data-pid="${p.id}"><div class="im" ${p.blob?`data-act="pCrop" data-i="${i}" role="button" tabindex="0" aria-label="Страница ${i+1} из ${n}. Нажми, чтобы поправить края. Стрелки влево и вправо меняют порядок"`:''}>${p.prev?`<img src="${p.prev}" alt="Страница ${i+1}">`:'<span class="spin"></span>'}<span class="n">${i+1}</span>${p.blob&&p.prev?`<button class="cb ${p.color?'col':''}" data-act="pCol" data-i="${i}" aria-label="Страница ${i+1}: ${p.color?'цветная, сделать чёрно-белой':'чёрно-белая, сделать цветной'}"><span>${p.color?'Цвет':'Ч/Б'}</span></button>`:''}${p.miss?'<span class="nf">Края не найдены — нажми и поправь</span>':''}</div><div class="tl"><button data-act="pRot" data-i="${i}" aria-label="Повернуть" ${p.blob?'':'disabled'}>${ic('rot')}</button><button data-act="pCrop" data-i="${i}" aria-label="Обрезать" ${p.blob?'':'disabled'}>${ic('crop')}</button><button data-act="pDel" data-i="${i}" aria-label="Удалить страницу">${ic('trash')}</button></div></div>`;
 }
 /* Общий переключатель горит, только если так настроены все страницы */
 const allAre=(k,v)=>C.pages.every(p=>!!p[k]===v);
 const colorText=()=>allAre('color',true)?'цветные':allAre('color',false)?'чёрно-белые':`цветных: ${C.pages.filter(p=>p.color).length}, чёрно-белых: ${C.pages.filter(p=>!p.color).length}`;
 function renderSheet(){
  if(!C)return;
+ if(DR?.on){DR.re=true;return}
  const sh=$('#sheet'),old=sh.querySelector('.sbd')?.scrollTop||0,n=C.pages.length;
  let body,foot;
  if(C.step==='pages'){
   body=!n?`<div class="pick" id="drop"><div class="big">${ic('img')}</div><h3>Добавь фото работы</h3><p class="mut">Можно сразу несколько страниц — JPG, PNG или HEIC с айфона.</p><div class="pbtns">${fileInputs()}</div></div>`
   :`<div class="segs"><div class="seg" role="group" aria-label="Цвет страниц">${[[false,'Чёрно-белое'],[true,'Цветное']].map(([v,t])=>`<button class="${allAre('color',v)?'on':''}" aria-pressed="${allAre('color',v)}" data-act="cSet" data-k="color" data-v="${v?1:''}">${t}</button>`).join('')}</div>
    <div class="seg" role="group" aria-label="Обработка">${[[true,'Как скан'],[false,'Как на фото']].map(([v,t])=>`<button class="${allAre('scan',v)?'on':''}" aria-pressed="${allAre('scan',v)}" data-act="cSet" data-k="scan" data-v="${v?1:''}">${t}</button>`).join('')}</div></div>
-   <p class="fhint">Лист обрезается сам. Если края легли неровно, нажми на страницу. Цвет одной страницы меняется кнопкой в её углу.${C.pages.some(p=>p.gray)?' У страниц из старого PDF исходных фото нет: чёрно-белые уже не станут цветными.':''}</p>
+   <p class="fhint">Нажми на страницу, чтобы поправить края.${n>1?' Зажми и веди пальцем, чтобы поменять порядок.':''} Цвет одной страницы — кнопка в её углу.${C.pages.some(p=>p.gray)?' У страниц из старого PDF исходных фото нет: чёрно-белые уже не станут цветными.':''}</p>
    <div class="pages" id="drop">${C.pages.map((p,i)=>pageCard(p,i,n)).join('')}<div class="pg addp"><p>Ещё страница</p>${fileInputs()}</div></div>`;
   const rdy=n&&C.pages.every(p=>p.blob)?'':'disabled';
   foot=C.edit?`<button class="btn pri" data-act="cCreate" ${rdy&&'disabled'||(C.dirty?'':'disabled')}>${ic('check')}Сохранить PDF</button>`:`<button class="btn pri" data-act="cNext" ${rdy}>Далее ${ic('right')}</button>`;
@@ -1065,7 +1170,7 @@ async function addFiles(list){
  for(const p of fresh){
   if(C!==my)return;
   if(!C.pages.includes(p))continue;
-  try{const r=await importFile(p.file);p.blob=r.blob;p.quad=r.quad;p.miss=!r.quad;p.file=null;await preview(p)}
+  try{const r=await importFile(p.file);p.blob=r.blob;const f=r.found[0];p.quad=f?.good?f.q:null;p.miss=!f?.good;p.guess=f?.q||null;p.file=null;await preview(p)}
   catch(e){if(C===my){C.pages=C.pages.filter(x=>x!==p);toast(`Не удалось открыть «${p.file?.name||'фото'}»`)}}
   renderSheet();
  }
@@ -1117,18 +1222,28 @@ async function openCrop(i){
  const p=C.pages[i];if(!p?.blob)return;
  busy('Открываю…');
  const c=await renderPage(p,1400,true);unbusy();
- CR={p,q:(p.quad||FULL).map(a=>[...a]),c,drag:-1};
+ CR={p,q:(p.quad||(p.miss&&p.guess)||FULL).map(a=>[...a]),c,drag:-1};
  const el=$('#crop');
  el.innerHTML=`<div class="shd"><button class="icb" data-act="crCancel" aria-label="Отмена">${ic('x')}</button><h3>Обрезка · стр. ${i+1}</h3></div>
- <div class="cstage" id="cstage"><div class="cwrap" id="cwrap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="cmask" fill="rgba(5,4,10,.6)" fill-rule="evenodd"/><polygon id="cpoly" fill="none" stroke="#a396ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${[0,1,2,3].map(k=>`<div class="hd" data-h="${k}" role="slider" aria-label="Угол ${k+1}" tabindex="0"></div>`).join('')}</div></div>
- <p class="chint">Перетащи кружки к углам листа — страница выровняется.</p>
- <div class="sft crf"><button class="btn gh" data-act="crReset">Весь кадр</button><button class="btn gh" data-act="crAuto">Найти лист</button><button class="btn pri" data-act="crDone">${ic('check')}Готово</button></div>`;
+ <div class="cstage" id="cstage"><canvas class="loupe" id="loupe" width="264" height="264" aria-hidden="true"></canvas><div class="cwrap" id="cwrap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="cmask" fill="rgba(5,4,10,.6)" fill-rule="evenodd"/><polygon id="cpoly" fill="none" stroke="#a396ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${[0,1,2,3].map(k=>`<div class="hd" data-h="${k}" role="slider" aria-label="Угол ${k+1}" tabindex="0"></div>`).join('')}</div></div>
+ <p class="chint">Перетащи кружки к углам листа. Если выбрало не то, жми «Найти лист» ещё раз.</p>
+ <div class="sft crf"><button class="btn gh" data-act="crReset">Весь кадр</button><button class="btn gh" data-act="crAuto" id="crAuto">Найти лист</button><button class="btn pri" data-act="crDone">${ic('check')}Готово</button></div>`;
  $('#cwrap').prepend(c);
  el.classList.add('on');fitCrop();drawCrop();
  const w=$('#cwrap');
- w.onpointerdown=e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();CR.drag=+h.dataset.h;h.setPointerCapture(e.pointerId)};
- w.onpointermove=e=>{if(!CR||CR.drag<0)return;const r=w.getBoundingClientRect();CR.q[CR.drag]=[clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)];drawCrop()};
- w.onpointerup=w.onpointercancel=()=>{if(CR)CR.drag=-1};
+ w.onpointerdown=e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();CR.drag=+h.dataset.h;const r=w.getBoundingClientRect(),q=CR.q[CR.drag];CR.off=[e.clientX-r.left-q[0]*r.width,e.clientY-r.top-q[1]*r.height];h.setPointerCapture(e.pointerId);loupe(e)};
+ w.onpointermove=e=>{if(!CR||CR.drag<0)return;const r=w.getBoundingClientRect();CR.q[CR.drag]=[clamp((e.clientX-CR.off[0]-r.left)/r.width),clamp((e.clientY-CR.off[1]-r.top)/r.height)];drawCrop();loupe(e)};
+ w.onpointerup=w.onpointercancel=()=>{if(CR)CR.drag=-1;$('#loupe')?.classList.remove('on')};
+}
+/* Лупа: палец закрывает угол, поэтому показываем его увеличенным сбоку */
+function loupe(e){
+ const l=$('#loupe');if(!l||!CR||CR.drag<0)return;
+ const x=l.getContext('2d'),c=CR.c,z=264,R=Math.max(c.width,c.height)*.055,q=CR.q[CR.drag],cx=q[0]*c.width,cy=q[1]*c.height,k=z/(2*R);
+ x.fillStyle='#07060c';x.fillRect(0,0,z,z);x.imageSmoothingQuality='high';x.drawImage(c,cx-R,cy-R,2*R,2*R,0,0,z,z);
+ x.strokeStyle='#a396ff';x.lineWidth=4;x.beginPath();
+ for(const j of[(CR.drag+3)%4,(CR.drag+1)%4]){x.moveTo(z/2,z/2);x.lineTo(z/2+(CR.q[j][0]*c.width-cx)*k,z/2+(CR.q[j][1]*c.height-cy)*k)}
+ x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(z/2,z/2,6,0,7);x.fill();
+ const s=$('#cstage').getBoundingClientRect(),left=e.clientX-s.left>s.width/2;l.style.left=left?'12px':'auto';l.style.right=left?'auto':'12px';l.classList.add('on');
 }
 function fitCrop(){
  if(!CR)return;const st=$('#cstage'),w=$('#cwrap');if(!st||!w)return;
@@ -1150,6 +1265,7 @@ document.addEventListener('click',async e=>{
  switch(a){
   case'go':go({view:el.dataset.v},false);break;
   case'back':back();break;
+  case'poke':poke();break;
   case'create':openCreate(el.dataset.sid,el.dataset.ti!=null?+el.dataset.ti:null);break;
   case'subj':go({view:'subject',sid:id});break;
   case'subjMenu':editSubject(id);break;
@@ -1176,8 +1292,7 @@ document.addEventListener('click',async e=>{
   case'backup':backup();break;
   case'restore':{const z=$('#fiZip');z.value='';z.click();break}
   case'nudgeLater':S.nudgeAt=notBacked()+5;save();render();break;
-  case'pL':case'pR':{const j=a==='pL'?i-1:i+1;if(C&&C.pages[j]){[C.pages[i],C.pages[j]]=[C.pages[j],C.pages[i]];C.dirty=true;renderSheet()}break}
-  case'pRot':{const p=C?.pages[i];if(p){p.rot=(p.rot+90)%360;p.quad=rotQuad(p.quad);p.prev=null;C.dirty=true;renderSheet();await preview(p);renderSheet()}break}
+  case'pRot':{const p=C?.pages[i];if(p){p.rot=(p.rot+90)%360;p.quad=rotQuad(p.quad);p.guess=rotQuad(p.guess);p.prev=null;C.dirty=true;renderSheet();await preview(p);renderSheet()}break}
   case'pick':{const inp=$(el.dataset.k==='cam'?'#fiCam':'#fiGal');try{inp.value='';inp.click()}catch(err){toast('Не получилось открыть выбор фото')}break}
   case'pCrop':openCrop(i);break;
   case'pDel':if(C){C.pages.splice(i,1);C.dirty=true;renderSheet()}break;
@@ -1186,14 +1301,167 @@ document.addEventListener('click',async e=>{
   case'cCreate':if(C)createPDF();break;
   case'crCancel':closeCrop();break;
   case'crReset':if(CR){CR.q=FULL.map(x=>[...x]);drawCrop()}break;
-  case'crAuto':if(CR){const q=detectQuad(CR.c);if(q){CR.q=q;drawCrop()}else toast('Не вижу края листа — поставь углы вручную')}break;
+  case'crAuto':if(CR){
+   const me=CR,b=el;
+   if(!CR.alts){b.disabled=true;b.textContent='Ищу…';const r=await findSheets(CR.c);if(CR!==me)break;b.disabled=false;CR.alts=r.map(x=>x.q);CR.ai=-1}
+   const n=CR.alts.length;b.textContent=n>1?'Ещё вариант':'Найти лист';
+   if(!n){toast('Не вижу края листа — поставь углы вручную');break}
+   const same=q=>q.every((p,i)=>Math.hypot(p[0]-CR.q[i][0],p[1]-CR.q[i][1])<.012);
+   CR.ai=(CR.ai+1)%n;if(n>1&&same(CR.alts[CR.ai]))CR.ai=(CR.ai+1)%n;
+   CR.q=CR.alts[CR.ai].map(p=>[...p]);drawCrop();if(n>1)toast(`Вариант ${CR.ai+1} из ${n}`)}break;
   case'crDone':{if(!CR||!C)break;const p=CR.p;p.quad=isFull(CR.q)?null:CR.q;p.miss=false;C.dirty=true;closeCrop();p.prev=null;renderSheet();await preview(p);renderSheet();break}
  }
 });
 document.addEventListener('keydown',e=>{
+ if(C&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.matches('#drop .im')){const i=+e.target.dataset.i,j=i+(e.key==='ArrowLeft'?-1:1);e.preventDefault();if(C.pages[j]){[C.pages[i],C.pages[j]]=[C.pages[j],C.pages[i]];C.dirty=true;renderSheet();$(`#drop .im[data-i="${j}"]`)?.focus()}return}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}
  if(e.key==='Escape'&&!$('#dlg').classList.contains('on')){if(CR)closeCrop();else if(C)$('[data-act=cClose]')?.click()}
 });
+/* ===== Перетаскивание страниц: зажал, приподнял, повёл ===== */
+let DR=null,dragEnd=0;
+const cards=()=>[...document.querySelectorAll('#drop .pg[data-pid]')];
+function lift(){
+ if(!DR||!DR.card.isConnected){DR=null;return}
+ const r=DR.card.getBoundingClientRect(),g=DR.card.cloneNode(true);
+ g.classList.add('ghost');g.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+ document.body.append(g);Object.assign(DR,{on:true,g,dx:DR.x-r.left,dy:DR.y-r.top});
+ DR.card.classList.add('hole');try{navigator.vibrate?.(18)}catch(e){}
+ const box=$('#sheet .sbd'),step=()=>{
+  if(!DR?.on)return;const b=box.getBoundingClientRect(),z=80,v=DR.y<b.top+z?-(b.top+z-DR.y):DR.y>b.bottom-z?DR.y-b.bottom+z:0;
+  if(v){box.scrollTop+=clamp(v/z,-1,1)*13;place()}requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+function place(){
+ const{g,card,x,y}=DR;g.style.left=x-DR.dx+'px';g.style.top=y-DR.dy+'px';
+ const L=cards(),box=$('#drop'),b=box.getBoundingClientRect(),at=e=>[e.offsetLeft-box.offsetLeft+b.left,e.offsetTop-box.offsetTop+b.top];
+ const t=L.find(e=>{if(e===card)return false;const[l,u]=at(e);return x>l&&x<l+e.offsetWidth&&y>u&&y<u+e.offsetHeight});
+ if(!t||performance.now()<(DR.hold||0))return;
+ const was=L.map(e=>[e,...at(e)]);
+ if(L.indexOf(t)>L.indexOf(card))t.after(card);else t.before(card);
+ DR.hold=performance.now()+170;
+ for(const[e,l,u]of was){const[nl,nu]=at(e);if(e!==card&&(l!==nl||u!==nu))e.animate([{transform:`translate(${l-nl}px,${u-nu}px)`},{transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.2,1)'})}
+ cards().forEach((e,i)=>e.querySelector('.n').textContent=i+1);
+}
+function drop(){
+ const d=DR;if(!d)return;clearTimeout(d.t);
+ if(!d.on){DR=null;return}
+ d.on=false;dragEnd=performance.now();
+ const ids=cards().map(e=>e.dataset.pid),r=d.card.getBoundingClientRect(),g=d.g;
+ g.animate([{left:g.style.left,top:g.style.top,scale:1.06},{left:r.left+'px',top:r.top+'px',scale:1}],{duration:150,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove();setTimeout(()=>g.remove(),400);
+ DR=null;if(!C)return;
+ if(ids.some((id,i)=>C.pages[i]?.id!==id)){C.pages.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));C.dirty=true}
+ setTimeout(renderSheet,150);
+}
+document.addEventListener('pointerdown',e=>{
+ const im=e.target.closest?.('#drop .pg .im');if(DR||!im||!C||e.button||!e.isPrimary||e.target.closest('.cb')||C.pages.length<2)return;
+ DR={card:im.closest('.pg'),x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,mouse:e.pointerType==='mouse',t:setTimeout(lift,300)};
+});
+document.addEventListener('pointermove',e=>{
+ if(!DR||!e.isPrimary)return;DR.x=e.clientX;DR.y=e.clientY;
+ if(DR.on)return place();
+ if(Math.hypot(DR.x-DR.x0,DR.y-DR.y0)>9){clearTimeout(DR.t);if(DR.mouse)lift();else DR=null}
+});
+document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+document.addEventListener('touchmove',e=>{if(DR?.on)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#drop .pg'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest?.('#drop'))e.preventDefault()});
+document.addEventListener('click',e=>{if(performance.now()-dragEnd<250&&e.target.closest?.('#sheet')){e.stopPropagation();e.preventDefault()}},true);
+
+/* ===== Листочек на строке поиска ===== */
+const SPR=['.wwwwwwwg.....','.wwwwwwwgg....','.wwwwwwwggg...','.wwwwwwwwww...','.wwwkwwkwww...','.wwwkwwkwww...','.wwwwwwwwww...','.wllllllllw...','.wwwwwwwwww...','.wlllllwwww...','.wwwwwwwwww...'];
+const LEG={a:['..p.....p.....','.pp....pp.....','..............'],b:['...p...p......','...p...p......','...pp..pp.....'],s:['...p...p......','...p...p......','...pp..pp.....'],j:['..p.....p.....','..pp....pp....','..............'],o:['..............','..............','..............']};
+const HAT=['......rr......','....rrrrrf....','...rrrrrr.....','..ffffffff....'];
+const PX={w:'#f6f4ff',g:'#b9b0e8',k:'#1c1830',l:'#b7bdf0',p:'#a396ff',r:'#e5384f',f:'#ffffff'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const RN={x:40,dir:1,mode:'run',t:2,y:0,vy:0,ph:0,taps:0,on:false,flakes:null};
+function sprite(cx,leg,dir,blink){
+ const x=cx.getContext('2d');x.clearRect(0,0,14,18);x.save();if(dir<0){x.translate(12,0);x.scale(-1,1)}
+ const bob=leg==='a'?1:0,put=(rows,y)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='.')return;x.fillStyle=PX[blink&&c==='k'?'w':c];x.fillRect(i,y+j,1,1)}));
+ put(SPR,4+bob-(leg==='o'?-3:0));if(leg!=='o')put(LEG[leg],15);if(blink){x.fillStyle=PX.k;x.fillRect(4,9+bob,1,1);x.fillRect(7,9+bob,1,1)}
+ if(NY)put(HAT,(leg==='o'?4:1)+bob-1);x.restore();
+}
+function startRunner(){
+ const b=$('#runner');if(!b)return;
+ sprite(b.firstChild,'s',RN.dir);b.style.transform=`translate(${RN.x}px,0)`;
+ if(RN.on||calm.matches)return;RN.on=true;let last=0;
+ const tick=ts=>{
+  const el=$('#runner');if(!el||BOOM){RN.on=false;return}
+  requestAnimationFrame(tick);const dt=Math.min(.05,(ts-last)/1000);if(ts-last<30)return;last=ts;
+  const W=$('#sbar').clientWidth-34;RN.t-=dt;RN.ph+=dt;
+  if(RN.t<=0){const r=Math.random();if(RN.mode==='run'){RN.mode=r<.25?'sit':'stand';RN.t=1+Math.random()*2.4}else{RN.mode='run';RN.t=2+Math.random()*4;if(r<.4)RN.dir*=-1}}
+  if(RN.mode==='run'||RN.y>0)RN.x+=RN.dir*(RN.fast>0?120:46)*dt;RN.fast=(RN.fast||0)-dt;
+  if(RN.x<6){RN.x=6;RN.dir=1}if(RN.x>W){RN.x=W;RN.dir=-1}
+  if(RN.y>0||RN.vy>0){RN.y+=RN.vy*dt;RN.vy-=620*dt;if(RN.y<=0){RN.y=0;RN.vy=0}}
+  const leg=RN.y>0?'j':RN.mode==='run'?(RN.ph*(RN.fast>0?16:8)|0)%2?'a':'b':RN.mode==='sit'?'o':'s';
+  sprite(el.firstChild,leg,RN.dir,RN.mode!=='run'&&RN.ph%2.6<.14);
+  el.style.transform=`translate(${Math.round(RN.x)}px,${-Math.round(RN.y)}px)`;
+  if(NY)snow(dt);
+ };requestAnimationFrame(tick);
+}
+function snow(dt){
+ const c=$('#snow');if(!c)return;const w=c.clientWidth,h=c.clientHeight,k=Math.min(2,devicePixelRatio||1);
+ if(c.width!==Math.round(w*k)){c.width=Math.round(w*k);c.height=Math.round(h*k);RN.flakes=null}
+ RN.flakes||=Array.from({length:Math.round(clamp(w/20,14,40))},()=>({x:Math.random()*w,y:Math.random()*h,v:6+Math.random()*10,s:Math.random()<.3?3:2,p:Math.random()*6}));
+ const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);
+ for(const f of RN.flakes){f.y+=f.v*dt;f.p+=dt;if(f.y>h+3){f.y=-3;f.x=Math.random()*w}
+  x.fillStyle=`rgba(255,255,255,${f.s>2?.42:.26})`;x.fillRect(Math.round(f.x+Math.sin(f.p)*5),Math.round(f.y),f.s,f.s)}
+}
+function poke(){
+ if(BOOM||calm.matches)return;
+ RN.taps++;RN.mode='run';RN.t=1.6;RN.fast=1;if(RN.y<5){RN.vy=175;RN.y=Math.max(RN.y,.1)}if(Math.random()<.5)RN.dir*=-1;
+ if(RN.taps>=10){RN.taps=0;return collapse()}
+ if(RN.taps>=7){const b=$('#sbar .search');b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob')}
+}
+/* ===== Десятое нажатие: всё падает (только на экране, файлы не трогаем) и само возвращается ===== */
+let BOOM=null;
+function collapse(){
+ const W=innerWidth,H=innerHeight,G=1600,bar=$('#sbar .search'),run=$('#runner').getBoundingClientRect();
+ const sel='#main .brand,#main .hero h1,#main .hero p,#main .hero .btn,#main .nudge,#main .sh h2,#main .sh .lnk,#main .note,#main .hc,#main .card,#main .row,#main .empty,#main .search,#sres .row,#tabs,#side .logo,#side .nv,#side .store,#side>.btn';
+ const B=[...new Set(document.querySelectorAll(sel))].map(el=>{const r=el.getBoundingClientRect();return{el,x:r.left+r.width/2,y:r.top+r.height/2,x0:r.left+r.width/2,y0:r.top+r.height/2,w:r.width,h:r.height,a:0,vx:0,vy:0,va:0,live:false,vis:r.width>0&&r.bottom>-20&&r.top<H+40}}).filter(b=>b.w>0);
+ const lay=document.createElement('div');lay.className='boomlay';
+ const fly=document.createElement('div');fly.className='rfly';const rc=document.createElement('canvas');rc.width=14;rc.height=18;fly.append(rc);lay.append(fly);document.body.append(lay);
+ BOOM={B,lay};document.activeElement?.blur?.();document.body.classList.add('boom');document.documentElement.style.overflow='hidden';$('#runner').style.visibility='hidden';
+ const K=B.find(b=>b.el===bar),right=run.left+14>K.x,dir=right?1:-1;/* держится за дальний от листочка край */
+ const pv=[K.x-dir*K.w/2,K.y-K.h/2];let sw=0,sv=.15,hang=true;K.live=true;
+ const me={x:run.left,y:run.top,vy:-330,vx:-dir*30,land:false,dir:-dir};
+ const box=b=>{const c=Math.cos(b.a),s=Math.sin(b.a);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[b.x+i*b.w/2*c-j*b.h/2*s,b.y+i*b.w/2*s+j*b.h/2*c])};
+ const hit=(p,q)=>{for(const P of[p,q])for(let i=0;i<2;i++){const n=[P[i+1][1]-P[i][1],P[i][0]-P[i+1][0]];let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const v of p){const k=v[0]*n[0]+v[1]*n[1];a=Math.min(a,k);b=Math.max(b,k)}for(const v of q){const k=v[0]*n[0]+v[1]*n[1];c=Math.min(c,k);d=Math.max(d,k)}if(b<c||d<a)return false}return true};
+ const wake=(b,by)=>{b.live=true;const o=clamp((by?by.x-b.x:Math.random()-.5)/(b.w/2||1),-1,1);b.vx=(by?by.vx*.35:0)-o*70+(Math.random()-.5)*110;b.vy=by?Math.max(40,by.vy*.35):20;b.va=o*(1.2+Math.random()*1.6)*Math.min(1,220/b.w)+(Math.random()-.5)*.8};
+ let last=performance.now(),T=0;
+ const step=now=>{
+  if(!BOOM)return;const dt=Math.min(.032,(now-last)/1000);last=now;T+=dt;
+  if(hang){
+   sv+=5.2*Math.cos(sw)*dt;sw+=sv*dt;K.a=dir*sw;
+   const c=Math.cos(K.a),s=Math.sin(K.a),px=dir*K.w/2,py=K.h/2,ox=K.x,oy=K.y;
+   K.x=pv[0]+px*c-py*s;K.y=pv[1]+px*s+py*c;K.vx=(K.x-ox)/(dt||.016);K.vy=(K.y-oy)/(dt||.016);
+   if(sw>1.05){hang=false;K.va=dir*sv*.7}
+  }
+  const bx=new Map();
+  for(const b of B){if(!b.live||b===K&&hang)continue;b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt}
+  for(const b of B)if(b.live&&b.vis&&b.y<H+b.w)bx.set(b,box(b));
+  for(const b of B){
+   if(b.live||!b.vis)continue;const q=box(b);
+   for(const[o,p]of bx)if((o!==K||T>.22)&&Math.hypot(o.x-o.x0,o.y-o.y0)>7&&hit(p,q)){wake(b,o);if(o!==K||!hang)o.vy*=.8;break}
+   if(!b.live&&T>1.3+Math.random()*.9)wake(b);
+  }
+  for(const b of B)if(b.live)b.el.style.transform=`translate(${b.x-b.x0}px,${b.y-b.y0}px) rotate(${b.a}rad)`;
+  if(!me.land){me.vy+=1500*dt;me.y+=me.vy*dt;me.x=clamp(me.x+me.vx*dt,8,W-40);const fl=H-46;if(me.y>fl){me.y=fl;if(me.vy>260)me.vy*=-.38;else me.land=true}}
+  sprite(rc,me.land?'s':'j',me.land&&T%1.4<.7?-me.dir:me.dir,me.land&&T%2.2<.13);
+  fly.style.transform=`translate(${Math.round(me.x)}px,${Math.round(me.y)}px)`;
+  const gone=B.every(b=>!b.vis||b.live&&b.y-Math.max(b.w,b.h)/2>H);
+  if(gone&&me.land&&!BOOM.done||T>7&&!BOOM.done){
+   BOOM.done=true;for(const b of B)b.el.style.visibility='hidden';
+   const say=document.createElement('div');say.className='rsay';say.textContent='Ой. Это не я';lay.append(say);
+   lay.onclick=mend;BOOM.t=setTimeout(mend,3200);
+  }
+  requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+function mend(){
+ if(!BOOM)return;const{B,lay,t}=BOOM;clearTimeout(t);BOOM=null;lay.remove();
+ B.forEach((b,i)=>{const e=b.el;e.style.visibility='';e.style.transform='';
+  if(b.vis)e.animate([{transform:`translate(${(Math.random()-.5)*160}px,${innerHeight-b.y0+b.h+60}px) rotate(${(Math.random()-.5)*1.2}rad)`},{transform:'none'}],{duration:560+i%12*45,easing:'cubic-bezier(.2,1.15,.35,1)',fill:'backwards'})});
+ setTimeout(()=>{document.body.classList.remove('boom');document.documentElement.style.overflow='';const r=$('#runner');if(r)r.style.visibility='';startRunner()},1150);
+}
 document.addEventListener('input',e=>{
  const t=e.target,st=S.settings;
  if(t.id==='q')return doSearch(t.value);
