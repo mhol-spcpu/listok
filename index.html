@@ -552,7 +552,7 @@ function vSettings(){
  <p class="ex">Пример: <b id="tplEx"></b></p></div>
  <div class="panel glass"><h3>Хранилище</h3>
  ${persistOK?'':'<div class="warn">Этот браузер не даёт сохранять файлы — после закрытия они пропадут.</div>'}
- <p>Файлы не уходят в интернет и лежат в памяти браузера на этом устройстве. Сейчас занято: <b style="color:var(--ink)">${fmtSize(taken())}</b>.</p>
+ <p>Файлы не уходят в интернет и лежат в памяти браузера на этом устройстве. Сейчас занято: <b style="color:var(--ink)">${fmtSize(taken())}</b>.</p>${STAT_CODE?'<p>Сайт считает заходы: тип устройства, браузер, страну и откуда пришли. Имена, фото и PDF в статистику не попадают.</p>':''}
  <h3>Резервная копия</h3>
  <p>Один архив со всеми PDF по папкам. Пригодится, если потеряешь телефон или очистишь браузер. ${S.lastBackup?`Последняя копия: <b style="color:var(--ink)">${fmtDate(S.lastBackup)}</b>.`:'Копий пока не было.'}</p>
  <div class="facts"><button class="btn gh" data-act="backup" ${S.files.length?'':'disabled'}>${ic('dl')}Скачать копию</button><button class="btn gh" data-act="restore">${ic('rot')}Восстановить</button></div>
@@ -560,6 +560,8 @@ function vSettings(){
  <p><b style="color:var(--ink)">iPhone:</b> Safari → «Поделиться» → «На экран Домой». <b style="color:var(--ink)">Android:</b> меню Chrome ⋮ → «Добавить на главный экран». Так файлы не сотрутся, а сайт будет открываться как приложение.</p>
  <button class="btn dan" style="margin-top:18px" data-act="wipe">${ic('trash')}Удалить все данные</button></div></div>`;
 }
+// Имя аккаунта на goatcounter.com. Пока пусто, статистика выключена
+const STAT_CODE='',STAT_HOST='mhol-spcpu.github.io';
 const VIEWS={home:vHome,subject:vSubject,type:vType,file:vFile,recent:vRecent,deadlines:vDeadlines,settings:vSettings};
 function render(scroll){
  let h=(VIEWS[nav.view]||vHome)();
@@ -1683,6 +1685,32 @@ async function takeShared(){
  }catch(e){toast('Не получилось принять фото')}
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
+/* ===== Статистика посещений (GoatCounter) =====
+   Без cookie. Уходит только факт захода, тип устройства, ширина экрана и откуда пришли. */
+function visitDevice(){
+ const u=navigator.userAgent,touch=navigator.maxTouchPoints>1;
+ const [id,name]=/iPhone|iPod/.test(u)?['iphone','iPhone']
+  :/iPad/.test(u)||/Macintosh/.test(u)&&touch?['ipad','iPad']
+  :/Android/.test(u)?(/Mobile/.test(u)?['android','Телефон Android']:['android-tablet','Планшет Android'])
+  :/Windows/.test(u)?['windows','Компьютер Windows']
+  :/Macintosh/.test(u)?['mac','Компьютер Mac']
+  :/Linux|CrOS/.test(u)?['linux','Компьютер Linux']:['other','Другое устройство'];
+ const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ return {path:`/${id}/${app?'app':'browser'}`,title:`${name}, ${app?'приложение':'браузер'}`};
+}
+function countVisit(){
+ if(!STAT_CODE||location.hostname!==STAT_HOST||navigator.webdriver||!navigator.sendBeacon)return;
+ const d=visitDevice();
+ navigator.sendBeacon(`https://${STAT_CODE}.goatcounter.com/count?`+new URLSearchParams({p:d.path,t:d.title,r:document.referrer,s:screen.width,rnd:Math.random().toString(36).slice(2,7)}));
+}
+countVisit();
+// Приложение часто не закрывают, а сворачивают: возврат через полчаса считаем новым заходом
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)hiddenAt=Date.now();
+ else if(hiddenAt&&Date.now()-hiddenAt>30*60e3)countVisit();
+});
+
 if(!hot&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
